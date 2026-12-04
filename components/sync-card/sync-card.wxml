@@ -1,0 +1,16 @@
+<view class="sync-card">
+  <view class="sync-main">
+    <view class="sync-dot {{sync.stateClass}}"></view>
+    <view class="sync-copy">
+      <text class="sync-title">{{sync.title}}</text>
+      <text class="sync-desc">{{sync.desc}}</text>
+    </view>
+  </view>
+  <view
+    class="sync-btn {{sync.syncing ? 'is-disabled' : ''}}"
+    hover-class="sync-btn-hover"
+    bindtap="onSyncTap"
+    aria-role="button"
+    aria-label="{{sync.actionLabel}}"
+  >{{sync.actionLabel}}</view>
+</view>

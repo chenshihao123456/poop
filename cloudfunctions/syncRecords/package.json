@@ -1,0 +1,9 @@
+{
+  "name": "syncRecords",
+  "version": "1.0.0",
+  "description": "将小程序本地打卡记录备份到云数据库",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

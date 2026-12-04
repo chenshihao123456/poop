@@ -1,0 +1,310 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #F8F4EC;
+}
+
+.page-scroll {
+  flex: 1;
+  height: 0;
+  overflow: hidden;
+}
+
+.page {
+  padding: 12rpx 30rpx 60rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.calendar-card {
+  margin-top: 8rpx;
+  padding: 28rpx 20rpx 18rpx;
+  border: 2rpx solid #EFE5D5;
+  border-radius: 32rpx;
+  background: #FFFCF6;
+}
+
+.cal-head {
+  padding: 0 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cal-title-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.cal-month {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #2C2923;
+}
+
+.cal-year {
+  margin-left: 12rpx;
+  font-size: 23rpx;
+  color: #8C8172;
+}
+
+.cal-controls {
+  display: flex;
+  align-items: center;
+}
+
+.nav-btn {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  background: #F5EDE0;
+  color: #6F6354;
+  font-size: 36rpx;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn-hover {
+  background: #EADCC8;
+}
+
+.nav-btn.is-disabled {
+  color: #D3C8B8;
+  background: #F8F2E8;
+}
+
+.today-chip {
+  height: 54rpx;
+  margin: 0 10rpx;
+  padding: 0 20rpx;
+  border-radius: 27rpx;
+  background: #F5EDE0;
+  color: #6F6354;
+  font-size: 21rpx;
+  display: flex;
+  align-items: center;
+}
+
+.today-chip-hover {
+  background: #EADCC8;
+}
+
+.week-row {
+  margin-top: 24rpx;
+  padding: 0 2rpx 8rpx;
+  display: flex;
+}
+
+.week-cell {
+  width: 14.2857%;
+  text-align: center;
+  font-size: 21rpx;
+  color: #8C8172;
+}
+
+.days-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.day-cell {
+  width: 14.2857%;
+  height: 94rpx;
+  border-radius: 22rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-hover {
+  background: #F7EFE2;
+}
+
+.day-num {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 58rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #3A342C;
+  box-sizing: border-box;
+}
+
+.day-cell.is-muted .day-num {
+  color: #C9BFAF;
+}
+
+.day-cell.is-future .day-num {
+  color: #D8CFC1;
+}
+
+.day-cell.is-today .day-num {
+  border: 2rpx solid #E0B172;
+  color: #B4742F;
+  font-weight: 600;
+}
+
+.day-cell.is-selected .day-num {
+  background: #2C2923;
+  color: #FFF9EF;
+}
+
+.day-cell.is-today.is-selected .day-num {
+  border-color: #F0B45E;
+  color: #FFF9EF;
+}
+
+.dots {
+  height: 12rpx;
+  margin-top: 2rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  width: 8rpx;
+  height: 8rpx;
+  margin: 0 2rpx;
+  border-radius: 50%;
+  background: #D08B43;
+}
+
+.day-cell.is-muted .dot {
+  background: #DCC7A8;
+}
+
+.cal-foot {
+  margin-top: 16rpx;
+  padding: 18rpx 8rpx 0;
+  border-top: 2rpx solid #F3EBDD;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+}
+
+.legend-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  background: #D08B43;
+}
+
+.legend-text {
+  font-size: 21rpx;
+  color: #8C8172;
+}
+
+.cal-summary {
+  font-size: 21rpx;
+  color: #8C8172;
+}
+
+/* Selected day */
+.day-panel {
+  margin-top: 24rpx;
+  padding: 30rpx 26rpx;
+  border: 2rpx solid #EFE5D5;
+  border-radius: 32rpx;
+  background: #FFFCF6;
+}
+
+.day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-title-wrap {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.day-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2C2923;
+}
+
+.day-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #8C8172;
+}
+
+.add-chip {
+  height: 56rpx;
+  padding: 0 22rpx;
+  border-radius: 28rpx;
+  background: #F0B45E;
+  color: #2C2923;
+  font-size: 23rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.add-chip-hover {
+  opacity: 0.85;
+}
+
+.empty-state {
+  padding: 52rpx 20rpx 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-emoji {
+  font-size: 62rpx;
+  line-height: 1;
+}
+
+.empty-title {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #6F6354;
+}
+
+.empty-desc {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #8C8172;
+}
+
+.empty-btn {
+  margin-top: 22rpx;
+  height: 58rpx;
+  padding: 0 28rpx;
+  border-radius: 29rpx;
+  background: #F5EDE0;
+  color: #6F6354;
+  font-size: 23rpx;
+  display: flex;
+  align-items: center;
+}
+
+.empty-btn-hover {
+  background: #EADCC8;
+}
+
+.page-foot {
+  padding: 38rpx 0 8rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #B3A694;
+  letter-spacing: 1rpx;
+}

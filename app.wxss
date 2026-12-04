@@ -1,0 +1,15 @@
+page {
+  height: 100vh;
+  background: #F8F4EC;
+  color: #2C2923;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+}
+
+view,
+text,
+scroll-view,
+picker,
+textarea {
+  box-sizing: border-box;
+}

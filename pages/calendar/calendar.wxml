@@ -1,0 +1,117 @@
+<navigation-bar
+  title="打卡日历"
+  back="{{false}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page">
+    <view class="calendar-card">
+      <view class="cal-head">
+        <view class="cal-title-wrap">
+          <text class="cal-month">{{monthNumber}}月</text>
+          <text class="cal-year">{{year}}</text>
+        </view>
+        <view class="cal-controls">
+          <view
+            class="nav-btn"
+            hover-class="nav-btn-hover"
+            bindtap="onPrevMonth"
+            aria-role="button"
+            aria-label="上个月"
+          >‹</view>
+          <view
+            class="today-chip"
+            hover-class="today-chip-hover"
+            bindtap="goToday"
+            aria-role="button"
+            aria-label="回到今天"
+          >今天</view>
+          <view
+            class="nav-btn {{canGoNext ? '' : 'is-disabled'}}"
+            hover-class="{{canGoNext ? 'nav-btn-hover' : 'none'}}"
+            bindtap="onNextMonth"
+            aria-role="button"
+            aria-label="下个月"
+          >›</view>
+        </view>
+      </view>
+
+      <view class="week-row">
+        <text class="week-cell" wx:for="{{weekdays}}" wx:key="*this">{{item}}</text>
+      </view>
+
+      <view class="days-grid">
+        <view
+          wx:for="{{days}}"
+          wx:for-item="day"
+          wx:key="key"
+          class="day-cell {{day.inMonth ? '' : 'is-muted'}} {{day.isSelected ? 'is-selected' : ''}} {{day.isToday ? 'is-today' : ''}} {{day.isFuture ? 'is-future' : ''}}"
+          data-date="{{day.date}}"
+          bindtap="onSelectDay"
+          hover-class="{{day.isFuture ? 'none' : 'day-hover'}}"
+          aria-role="button"
+          aria-label="{{day.date}}"
+        >
+          <view class="day-num">{{day.day}}</view>
+          <view class="dots">
+            <view
+              wx:for="{{day.dots}}"
+              wx:for-item="dot"
+              wx:for-index="dotIndex"
+              wx:key="*this"
+              class="dot"
+            ></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="cal-foot">
+        <view class="legend">
+          <view class="legend-dot"></view>
+          <text class="legend-text">已打卡</text>
+        </view>
+        <text class="cal-summary">当月 {{stats.monthDays}} 天 · {{stats.monthCount}} 次</text>
+      </view>
+    </view>
+
+    <view class="day-panel">
+      <view class="day-head">
+        <view class="day-title-wrap">
+          <text class="day-title">{{selectedLabel}}</text>
+          <text class="day-sub">{{selectedSummary}}</text>
+        </view>
+        <view
+          class="add-chip"
+          hover-class="add-chip-hover"
+          bindtap="addSelected"
+          aria-role="button"
+          aria-label="添加打卡"
+        >+ 添加</view>
+      </view>
+
+      <view wx:if="{{!selectedEmpty}}" class="selected-list">
+        <record-row
+          wx:for="{{selectedRecords}}"
+          wx:key="id"
+          record="{{item}}"
+          bind:edit="onEditRecord"
+        />
+      </view>
+
+      <view wx:else class="empty-state">
+        <text class="empty-emoji">🌱</text>
+        <text class="empty-title">这一天还没有记录</text>
+        <text class="empty-desc">每一次留意，都是照顾自己的开始</text>
+        <view
+          class="empty-btn"
+          hover-class="empty-btn-hover"
+          bindtap="addSelected"
+          aria-role="button"
+        >去打卡</view>
+      </view>
+    </view>
+
+    <view class="page-foot">点击日期查看记录 · 本地优先，可备份到云端</view>
+  </view>
+</scroll-view>

@@ -1,0 +1,161 @@
+<navigation-bar
+  title="我的"
+  back="{{false}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page">
+    <view class="profile-card">
+      <view class="avatar">
+        <image
+          wx:if="{{auth.loggedIn && auth.avatarUrl}}"
+          class="avatar-img"
+          src="{{auth.avatarUrl}}"
+          mode="aspectFill"
+          binderror="onAvatarError"
+        />
+        <text wx:else class="avatar-text">{{avatarText}}</text>
+      </view>
+      <view class="profile-main">
+        <view wx:if="{{!editingName}}" class="name-row">
+          <text class="nickname">{{profile.nickname}}</text>
+          <view
+            class="edit-name"
+            hover-class="edit-name-hover"
+            bindtap="onEditName"
+            aria-role="button"
+            aria-label="编辑昵称"
+          >编辑</view>
+        </view>
+
+        <view wx:else class="name-editor">
+          <input
+            class="name-input"
+            value="{{draftName}}"
+            maxlength="{{nameLimit}}"
+            focus="{{editingName}}"
+            confirm-type="done"
+            bindinput="onNameInput"
+            bindconfirm="onSaveName"
+          />
+          <view
+            class="name-save"
+            hover-class="name-save-hover"
+            bindtap="onSaveName"
+            aria-role="button"
+          >保存</view>
+          <view
+            class="name-cancel"
+            hover-class="name-cancel-hover"
+            bindtap="onCancelName"
+            aria-role="button"
+          >取消</view>
+        </view>
+
+        <text class="profile-sub">{{auth.loggedIn ? '微信已登录 · ' : ''}}{{profileSub}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!auth.loggedIn}}" class="login-banner">
+      <view class="login-copy">
+        <text class="login-title">微信授权登录</text>
+        <text class="login-sub">登录后展示微信头像昵称，云端记录归属于你</text>
+      </view>
+      <view
+        class="login-btn"
+        hover-class="login-btn-hover"
+        bindtap="onLogin"
+        aria-role="button"
+        aria-label="微信授权登录"
+      >微信登录</view>
+    </view>
+
+    <view class="section-title">我的统计</view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-number">{{stats.totalDays}}</text>
+        <text class="stat-label">累计打卡</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-number">{{stats.totalCount}}</text>
+        <text class="stat-label">累计记录</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-number">{{stats.streak}}</text>
+        <text class="stat-label">连续天数</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-number">{{stats.monthCount}}</text>
+        <text class="stat-label">本月次数</text>
+      </view>
+    </view>
+
+    <view class="section-title">数据与备份</view>
+    <sync-card />
+    <view class="info-card">
+      <view class="info-row">
+        <text class="info-label">本地记录</text>
+        <text class="info-value">{{stats.totalCount}} 条</text>
+      </view>
+      <view class="info-sep"></view>
+      <view class="info-row">
+        <text class="info-label">本地照片</text>
+        <text class="info-value">{{stats.photoCount}} 张</text>
+      </view>
+      <view class="info-sep"></view>
+      <view
+        class="info-row"
+        hover-class="info-row-hover"
+        bindtap="onGoCalendar"
+        aria-role="button"
+      >
+        <text class="info-label">打卡日历</text>
+        <text class="info-value">查看 ›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{auth.loggedIn}}" class="section-title">账号</view>
+    <view wx:if="{{auth.loggedIn}}" class="info-card">
+      <view class="info-row">
+        <text class="info-label">微信账号</text>
+        <text class="info-value">已登录</text>
+      </view>
+      <view class="info-sep"></view>
+      <view
+        class="info-row"
+        hover-class="info-row-hover"
+        bindtap="onLogout"
+        aria-role="button"
+      >
+        <text class="info-label">退出登录</text>
+        <text class="info-value">›</text>
+      </view>
+    </view>
+
+    <view class="section-title">关于</view>
+    <view class="info-card">
+      <view
+        class="info-row"
+        hover-class="info-row-hover"
+        bindtap="onShowDataInfo"
+        aria-role="button"
+      >
+        <text class="info-label">数据说明</text>
+        <text class="info-value">查看 ›</text>
+      </view>
+      <view class="info-sep"></view>
+      <view
+        class="info-row"
+        hover-class="info-row-hover"
+        bindtap="onShowAbout"
+        aria-role="button"
+      >
+        <text class="info-label">版本</text>
+        <text class="info-value">v1.0.1</text>
+      </view>
+    </view>
+
+    <view class="page-foot">好好照顾自己</view>
+  </view>
+</scroll-view>

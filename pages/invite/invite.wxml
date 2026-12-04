@@ -1,0 +1,76 @@
+<navigation-bar
+  title="邀请家人记录"
+  back="{{true}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page">
+    <view class="intro-card">
+      <text class="intro-eyebrow">FAMILY CARE</text>
+      <text class="intro-title">让家人帮你记录</text>
+      <text class="intro-desc">生成一条邀请，分享给家人或伴侣。对方打开小程序后，就能在你的日历里添加打卡记录。</text>
+    </view>
+
+    <view wx:if="{{!shareReady}}" class="action-card">
+      <text class="action-title">生成一条邀请</text>
+      <text class="action-desc">邀请 24 小时内有效，仅可被一位家人使用。</text>
+      <view
+        class="primary-action {{creating ? 'is-busy' : ''}}"
+        hover-class="primary-action-hover"
+        bindtap="onCreateInvite"
+        aria-role="button"
+      >{{creating ? '生成中…' : '生成邀请'}}</view>
+    </view>
+
+    <view wx:else class="share-card">
+      <text class="share-title">邀请已生成</text>
+      <text class="share-desc">分享给家人，对方接受后即可帮你记录。</text>
+      <button
+        class="share-btn"
+        open-type="share"
+        hover-class="share-btn-hover"
+      >分享给家人</button>
+      <text class="share-hint">邀请 24 小时内有效</text>
+    </view>
+
+    <view class="section-head">
+      <text class="section-title">已加入的家人</text>
+      <text class="section-count">{{links.length}}</text>
+    </view>
+
+    <view wx:if="{{links.length}}" class="link-card">
+      <view
+        wx:for="{{links}}"
+        wx:key="linkId"
+        class="link-row"
+      >
+        <view class="link-main">
+          <text class="link-name">{{item.helperName}}</text>
+          <text class="link-status">已加入 · 可代为记录</text>
+        </view>
+        <view
+          class="revoke-btn"
+          hover-class="revoke-btn-hover"
+          bindtap="onRevoke"
+          data-id="{{item.linkId}}"
+          aria-role="button"
+        >移除</view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-card">
+      <text class="empty-title">还没有家人加入</text>
+      <text class="empty-desc">生成邀请并分享后，这里会显示加入的家人。</text>
+    </view>
+
+    <view wx:if="{{error}}" class="error-text">{{error}}</view>
+
+    <view class="privacy-card">
+      <text class="privacy-title">关于代为记录</text>
+      <text class="privacy-text">被邀请的家人可以在自己的微信里为你添加记录，记录会保存在你的日历中。你随时可以在这里移除对方。</text>
+    </view>
+
+    <view class="page-foot">家人协作 · 一起照顾你</view>
+  </view>
+</scroll-view>

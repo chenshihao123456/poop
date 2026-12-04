@@ -1,0 +1,84 @@
+.sync-card {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #EFE5D5;
+  border-radius: 26rpx;
+  background: #FFFCF6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.sync-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.sync-dot {
+  width: 14rpx;
+  height: 14rpx;
+  flex: none;
+  margin-right: 14rpx;
+  border-radius: 50%;
+  background: #C9BFAF;
+}
+
+.sync-dot.is-ok {
+  background: #6F8A63;
+}
+
+.sync-dot.is-pending,
+.sync-dot.is-syncing {
+  background: #D08B43;
+}
+
+.sync-dot.is-error {
+  background: #B05C45;
+}
+
+.sync-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-title {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #3A342C;
+  line-height: 1.4;
+}
+
+.sync-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #8C8172;
+  line-height: 1.4;
+}
+
+.sync-btn {
+  height: 56rpx;
+  flex: none;
+  margin-left: 16rpx;
+  padding: 0 20rpx;
+  border-radius: 28rpx;
+  background: #2C2923;
+  color: #FFF9EF;
+  font-size: 21rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sync-btn-hover {
+  opacity: 0.86;
+}
+
+.sync-btn.is-disabled {
+  background: #F0E7D9;
+  color: #A29684;
+}

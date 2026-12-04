@@ -1,0 +1,28 @@
+<view
+  class="record-item"
+  hover-class="record-item-hover"
+  bindtap="onEdit"
+  aria-role="button"
+  aria-label="编辑 {{record.time}} 的打卡记录"
+>
+  <view class="record-emoji">{{record.statusEmoji}}</view>
+  <view class="record-main">
+    <view class="record-top">
+      <text wx:if="{{record.dateLabel}}" class="record-date">{{record.dateLabel}}</text>
+      <text class="record-time">{{record.time}}</text>
+      <text class="record-status status-{{record.status}}">{{record.statusLabel}}</text>
+    </view>
+    <text wx:if="{{record.note}}" class="record-note">{{record.note}}</text>
+    <text wx:else class="record-note is-placeholder">未填写备注</text>
+  </view>
+  <image
+    wx:if="{{record.photo}}"
+    class="record-photo"
+    src="{{record.photo}}"
+    mode="aspectFill"
+    catchtap="onPreview"
+    aria-role="button"
+    aria-label="查看照片"
+  />
+  <text class="record-chevron">›</text>
+</view>
