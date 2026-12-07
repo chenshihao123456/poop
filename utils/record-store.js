@@ -1,36 +1,21 @@
 const { isValidDate, formatDate, formatTime } = require('./date')
 
-const STORAGE_KEY = 'poop.records.v2'
-const LEGACY_STORAGE_KEY = 'poop.records.v1'
-const LEGACY_BACKUP_KEY = 'poop.records.v1.backup'
+const STORAGE_KEY = 'checkin.records.v2'
+const LEGACY_STORAGE_KEY = 'checkin.records.v1'
+const LEGACY_POOP_V2_KEY = 'poop.records.v2'
+const LEGACY_POOP_V1_KEY = 'poop.records.v1'
+const LEGACY_BACKUP_KEY = 'checkin.records.v1.backup'
 const NOTE_LIMIT = 60
 const SYNC_STATES = ['pending', 'synced', 'failed']
 const PHOTO_STATES = ['none', 'pending', 'uploaded', 'failed']
-
-const STATUS_MAP = {
-  smooth: {
-    label: '顺畅',
-    emoji: '😌',
-    desc: '轻松搞定',
-  },
-  normal: {
-    label: '一般',
-    emoji: '🙂',
-    desc: '还算顺利',
-  },
-  hard: {
-    label: '费力',
-    emoji: '😣',
-    desc: '有点费劲',
-  },
+const STATUS_VALUES = ['smooth', 'normal', 'hard']
+const TYPE_KEYS = {
+  sys_exercise: { key: 'exercise', name: '运动', icon: '🏃', color: '#D08B43' },
+  sys_fitness: { key: 'fitness', name: '健身', icon: '🏋️', color: '#6F8A63' },
+  sys_mood: { key: 'mood', name: '心情', icon: '🌤️', color: '#C58A9A' },
+  sys_diet: { key: 'diet', name: '饮食', icon: '🥗', color: '#B08A5A' },
+  sys_bowel: { key: 'bowel', name: '便便', icon: '💩', color: '#8C6A37' },
 }
-
-const STATUS_OPTIONS = Object.keys(STATUS_MAP).map((value) => ({
-  value,
-  label: STATUS_MAP[value].label,
-  emoji: STATUS_MAP[value].emoji,
-  desc: STATUS_MAP[value].desc,
-}))
 
 function readStorage(key) {
   try {
@@ -61,6 +46,15 @@ function isValidTime(time) {
   return parts[0] >= 0 && parts[0] < 24 && parts[1] >= 0 && parts[1] < 60
 }
 
+function getTypeMeta(typeId) {
+  return TYPE_KEYS[typeId] || {
+    key: 'custom',
+    name: '记录',
+    icon: '📌',
+    color: '#D08B43',
+  }
+}
+
 function normalizeRecord(raw) {
   if (!raw || typeof raw !== 'object') {
     return null
@@ -69,18 +63,21 @@ function normalizeRecord(raw) {
     return null
   }
 
-  const status = STATUS_MAP[raw.status] ? raw.status : 'normal'
+  const typeId = typeof raw.typeId === 'string' && raw.typeId
+    ? raw.typeId.slice(0, 64)
+    : 'sys_bowel'
+  const typeMeta = getTypeMeta(typeId)
+  const status = STATUS_VALUES.indexOf(raw.status) > -1
+    ? raw.status
+    : (raw.data && STATUS_VALUES.indexOf(raw.data.status) > -1 ? raw.data.status : 'normal')
   const note = typeof raw.note === 'string' ? raw.note.slice(0, NOTE_LIMIT) : ''
   const photo = typeof raw.photo === 'string' ? raw.photo : ''
-  const createdByName = typeof raw.createdByName === 'string'
-    ? raw.createdByName.slice(0, 20)
-    : ''
+  const photoFileId = typeof raw.photoFileId === 'string' ? raw.photoFileId : ''
   const id = String(raw.id || raw.clientId || createId())
   const clientId = String(raw.clientId || id)
   const createdAt = Number(raw.createdAt) || Date.now()
   const updatedAt = Number(raw.updatedAt) || createdAt
   const deletedAt = Math.max(0, Number(raw.deletedAt) || 0)
-  const photoFileId = typeof raw.photoFileId === 'string' ? raw.photoFileId : ''
 
   let photoStatus = raw.photoStatus
   if (photoFileId) {
@@ -101,6 +98,11 @@ function normalizeRecord(raw) {
   return {
     id,
     clientId,
+    typeId,
+    typeKey: typeof raw.typeKey === 'string' && raw.typeKey ? raw.typeKey.slice(0, 32) : typeMeta.key,
+    typeName: typeof raw.typeName === 'string' && raw.typeName ? raw.typeName.slice(0, 20) : typeMeta.name,
+    typeIcon: typeof raw.typeIcon === 'string' && raw.typeIcon ? raw.typeIcon.slice(0, 4) : typeMeta.icon,
+    typeColor: typeof raw.typeColor === 'string' && raw.typeColor ? raw.typeColor : typeMeta.color,
     date: raw.date,
     time: raw.time,
     status,
@@ -108,7 +110,6 @@ function normalizeRecord(raw) {
     photo,
     photoFileId,
     photoStatus,
-    createdByName,
     createdAt,
     updatedAt,
     deletedAt,
@@ -141,15 +142,37 @@ function normalizeList(list) {
     })
 }
 
-function migrateLegacy() {
-  const legacy = readStorage(LEGACY_STORAGE_KEY)
+function backupAndMigrate(key, backupKey) {
+  const legacy = readStorage(key)
   if (!Array.isArray(legacy)) {
-    return []
+    return null
   }
-  writeStorage(LEGACY_BACKUP_KEY, legacy)
-  const migrated = normalizeList(legacy)
+  try {
+    wx.setStorageSync(backupKey, legacy)
+  } catch (error) {
+    // 备份失败不阻塞迁移。
+  }
+  const migrated = normalizeList(legacy).map((record) => Object.assign({}, record, {
+    syncState: 'pending',
+    syncedAt: 0,
+  }))
   writeStorage(STORAGE_KEY, migrated)
   return migrated
+}
+
+function migrateLegacy() {
+  const candidates = [
+    { key: LEGACY_STORAGE_KEY, backup: LEGACY_BACKUP_KEY },
+    { key: LEGACY_POOP_V2_KEY, backup: 'poop.records.v2.backup' },
+    { key: LEGACY_POOP_V1_KEY, backup: 'poop.records.v1.backup' },
+  ]
+  for (let index = 0; index < candidates.length; index += 1) {
+    const migrated = backupAndMigrate(candidates[index].key, candidates[index].backup)
+    if (migrated) {
+      return migrated
+    }
+  }
+  return []
 }
 
 function loadAllRecords() {
@@ -240,6 +263,8 @@ function softDeleteRecord(id) {
     updatedAt: Math.max(now, records[index].updatedAt + 1),
     syncState: 'pending',
     syncedAt: 0,
+    photoFileId: '',
+    photoStatus: 'none',
   })
   return persist(records)
 }
@@ -258,6 +283,33 @@ function getPendingRecords() {
 
 function countPendingRecords() {
   return getPendingRecords().length
+}
+
+function getPendingPhotoRecords() {
+  return loadAllRecords().filter((record) => (
+    !record.deletedAt
+    && record.photo
+    && !record.photoFileId
+    && record.photoStatus !== 'uploaded'
+  ))
+}
+
+function markPhotoUploaded(clientId, fileID) {
+  if (!fileID) {
+    return false
+  }
+  const records = loadAllRecords()
+  const index = records.findIndex((record) => record.clientId === clientId)
+  if (index < 0 || records[index].deletedAt) {
+    return false
+  }
+  const record = records[index]
+  record.photoFileId = fileID
+  record.photoStatus = 'uploaded'
+  record.syncState = 'pending'
+  record.syncedAt = 0
+  record.updatedAt = Math.max(Date.now(), record.updatedAt + 1)
+  return persist(records, true)
 }
 
 function markSynced(results, syncedAt) {
@@ -328,6 +380,11 @@ function mergeCloudRecords(cloudRecords) {
       const merged = normalizeRecord({
         id: clientId,
         clientId,
+        typeId: cloud.typeId || 'sys_bowel',
+        typeKey: cloud.typeKey,
+        typeName: cloud.typeName,
+        typeIcon: cloud.typeIcon,
+        typeColor: cloud.typeColor,
         date: cloud.date,
         time: cloud.time,
         status: cloud.status,
@@ -335,7 +392,6 @@ function mergeCloudRecords(cloudRecords) {
         photo: '',
         photoFileId: cloud.photoFileId,
         photoStatus: cloud.photoStatus,
-        createdByName: cloud.createdByName,
         createdAt: Number(cloud.clientCreatedAt) || cloudUpdatedAt || Date.now(),
         updatedAt: cloudUpdatedAt || Date.now(),
         deletedAt: 0,
@@ -373,15 +429,19 @@ function mergeCloudRecords(cloudRecords) {
 
     local.date = cloud.date || local.date
     local.time = cloud.time || local.time
-    local.status = STATUS_MAP[cloud.status] ? cloud.status : local.status
+    if (cloud.typeId) {
+      local.typeId = String(cloud.typeId).slice(0, 64)
+      local.typeKey = typeof cloud.typeKey === 'string' ? cloud.typeKey.slice(0, 32) : local.typeKey
+      local.typeName = typeof cloud.typeName === 'string' ? cloud.typeName.slice(0, 20) : local.typeName
+      local.typeIcon = typeof cloud.typeIcon === 'string' ? cloud.typeIcon.slice(0, 4) : local.typeIcon
+      local.typeColor = typeof cloud.typeColor === 'string' ? cloud.typeColor : local.typeColor
+    }
+    local.status = STATUS_VALUES.indexOf(cloud.status) > -1 ? cloud.status : local.status
     local.note = typeof cloud.note === 'string' ? cloud.note.slice(0, NOTE_LIMIT) : local.note
     local.photoFileId = typeof cloud.photoFileId === 'string' ? cloud.photoFileId : local.photoFileId
     local.photoStatus = PHOTO_STATES.indexOf(cloud.photoStatus) > -1
       ? cloud.photoStatus
       : local.photoStatus
-    if (cloud.createdByName) {
-      local.createdByName = String(cloud.createdByName).slice(0, 20)
-    }
     local.createdAt = Number(cloud.clientCreatedAt) || local.createdAt
     local.updatedAt = cloudUpdatedAt || local.updatedAt
     local.deletedAt = 0
@@ -398,16 +458,12 @@ function mergeCloudRecords(cloudRecords) {
   return changed
 }
 
-function getStatusMeta(status) {
-  return STATUS_MAP[status] || STATUS_MAP.normal
-}
-
 function getCurrentRecordDefaults() {
   const now = new Date()
   return {
     date: formatDate(now),
     time: formatTime(now),
-    status: 'smooth',
+    status: 'normal',
     note: '',
     photo: '',
   }
@@ -416,11 +472,13 @@ function getCurrentRecordDefaults() {
 module.exports = {
   STORAGE_KEY,
   LEGACY_STORAGE_KEY,
+  LEGACY_POOP_V2_KEY,
+  LEGACY_POOP_V1_KEY,
   LEGACY_BACKUP_KEY,
   NOTE_LIMIT,
   SYNC_STATES,
   PHOTO_STATES,
-  STATUS_OPTIONS,
+  STATUS_VALUES,
   loadAllRecords,
   addRecord,
   updateRecord,
@@ -429,8 +487,9 @@ module.exports = {
   getRecordByClientId,
   getPendingRecords,
   countPendingRecords,
+  getPendingPhotoRecords,
+  markPhotoUploaded,
   markSynced,
   mergeCloudRecords,
-  getStatusMeta,
   getCurrentRecordDefaults,
 }

@@ -1,11 +1,35 @@
 <navigation-bar
-  title="便便打卡"
+  title="每日打卡"
   back="{{false}}"
   color="#2C2923"
   background="#F8F4EC"
 />
 <scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
   <view class="page">
+    <view class="type-head">
+      <view class="type-head-main">
+        <text class="type-head-title">今天想记什么</text>
+        <text class="type-head-sub">当前：{{selectedType.name || '运动'}} · 点选切换</text>
+      </view>
+    </view>
+
+    <view class="quick-type-grid">
+      <view
+        wx:for="{{homeTypes}}"
+        wx:key="id"
+        class="quick-type {{selectedTypeId == item.id ? 'is-active' : ''}} {{index == homeTypes.length - 1 ? 'is-last' : ''}}"
+        data-type-id="{{item.id}}"
+        bindtap="onSelectType"
+        aria-role="button"
+        aria-label="选择{{item.name}}"
+      >
+        <view class="quick-type-icon">{{item.icon}}</view>
+        <view class="quick-type-dot" style="background: {{item.color}}"></view>
+        <text class="quick-type-name">{{item.name}}</text>
+        <view wx:if="{{selectedTypeId == item.id}}" class="quick-type-check">✓</view>
+      </view>
+    </view>
+
     <view class="hero-card">
       <view class="hero-glow hero-glow-one"></view>
       <view class="hero-glow hero-glow-two"></view>
@@ -27,53 +51,34 @@
           <text class="hero-sub">{{heroSub}}</text>
         </view>
         <view class="hero-mascot">
-          <text class="hero-mascot-text">💩</text>
+          <text class="hero-mascot-text">{{selectedType.icon || '📌'}}</text>
         </view>
       </view>
 
-      <view
-        class="primary-btn"
-        hover-class="primary-btn-hover"
-        bindtap="addToday"
-        aria-role="button"
-        aria-label="{{stats.todayCount > 0 ? '再记一次' : '记录今天'}}"
-      >
-        <text class="primary-plus">+</text>
-        <text class="primary-label">{{stats.todayCount > 0 ? '再记一次' : '记录今天'}}</text>
-      </view>
-      <view class="primary-foot">
-        <text class="primary-tip">点击即记录 · 数据保存在本机</text>
+      <view class="action-row">
         <view
-          class="photo-shortcut"
-          hover-class="photo-shortcut-hover"
+          class="primary-btn"
+          hover-class="primary-btn-hover"
+          bindtap="addToday"
+          aria-role="button"
+          aria-label="快速记录{{selectedType.name}}"
+        >
+          <text class="primary-plus">＋</text>
+          <text class="primary-label">快速记录</text>
+        </view>
+        <view
+          class="photo-btn"
+          hover-class="photo-btn-hover"
           bindtap="addTodayPhoto"
           aria-role="button"
           aria-label="拍照记录"
         >
-          <text class="photo-shortcut-icon">📷</text>
-          <text class="photo-shortcut-text">拍照记录</text>
+          <text class="photo-btn-icon">📷</text>
+          <text class="photo-btn-label">拍照记录</text>
         </view>
       </view>
+      <text class="primary-tip">{{quickTip}}</text>
     </view>
-
-    <view class="stats-row">
-      <view class="stat-item">
-        <text class="stat-value">{{stats.monthDays}}</text>
-        <text class="stat-label">当月打卡</text>
-      </view>
-      <view class="stat-sep"></view>
-      <view class="stat-item">
-        <text class="stat-value">{{stats.monthCount}}</text>
-        <text class="stat-label">当月次数</text>
-      </view>
-      <view class="stat-sep"></view>
-      <view class="stat-item">
-        <text class="stat-value">{{stats.totalDays}}</text>
-        <text class="stat-label">累计天数</text>
-      </view>
-    </view>
-
-    <sync-card />
 
     <view class="recent-section">
       <view class="section-head">
@@ -102,7 +107,7 @@
       <view wx:else class="home-empty">
         <text class="home-empty-emoji">🌱</text>
         <text class="home-empty-title">还没有打卡记录</text>
-        <text class="home-empty-desc">每一次留意，都是照顾自己的开始</text>
+        <text class="home-empty-desc">选一个类型，记下今天的状态</text>
         <view
           class="home-empty-btn"
           hover-class="home-empty-btn-hover"

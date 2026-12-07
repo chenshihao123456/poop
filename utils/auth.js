@@ -12,7 +12,16 @@ function normalizeNickname(value) {
 }
 
 function normalizeAvatar(value) {
-  return typeof value === 'string' ? value : ''
+  if (typeof value !== 'string') {
+    return ''
+  }
+  const avatar = value.trim()
+  if (!avatar) {
+    return ''
+  }
+  return avatar.indexOf('http://') === 0
+    ? `https://${avatar.slice(7)}`
+    : avatar
 }
 
 function getSession() {

@@ -48,26 +48,21 @@
   color: #2C2923;
 }
 
-.record-status {
+.record-type {
   margin-left: 12rpx;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
+  background: #F1E7D6;
   font-size: 19rpx;
 }
 
-.status-smooth {
-  color: #5A7250;
-  background: #E7EEDF;
-}
-
-.status-normal {
-  color: #8C6A37;
-  background: #F5EBD8;
-}
-
-.status-hard {
-  color: #A05A45;
-  background: #F5E3DD;
+.record-summary {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #5C5347;
+  line-height: 1.5;
+  word-break: break-all;
 }
 
 .record-note {

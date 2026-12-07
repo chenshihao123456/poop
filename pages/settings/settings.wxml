@@ -1,0 +1,49 @@
+<navigation-bar
+  title="设置"
+  back="{{true}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page">
+    <view class="section-title">备份与同步</view>
+    <sync-card />
+
+    <view class="tip-card">
+      <text class="tip-title">备份范围</text>
+      <text class="tip-line">开启后会把打卡记录、自定义类型和照片备份到微信云开发。</text>
+      <text class="tip-line">未开启时，所有数据只保存在本机。</text>
+      <text class="tip-line">照片会上传到云存储，建议保持“仅创建者可读写”权限。</text>
+    </view>
+
+    <view class="section-title">日历</view>
+    <view class="info-card">
+      <view class="info-row setting-row">
+        <view class="setting-copy">
+          <text class="info-label">显示全部类型</text>
+          <text class="setting-hint">关闭时，日历只显示当前选择的类型</text>
+        </view>
+        <switch
+          checked="{{showAllCalendarTypes}}"
+          color="#D08B43"
+          bindchange="onCalendarShowAllChange"
+        />
+      </view>
+    </view>
+
+    <view class="section-title">数据</view>
+    <view class="info-card">
+      <view class="info-row">
+        <text class="info-label">本地优先</text>
+        <text class="info-value">始终可用</text>
+      </view>
+      <view class="info-sep"></view>
+      <view class="info-row">
+        <text class="info-label">云端备份</text>
+        <text class="info-value">按需开启</text>
+      </view>
+    </view>
+
+    <view class="page-foot">云端失败不会影响本地打卡</view>
+  </view>
+</scroll-view>

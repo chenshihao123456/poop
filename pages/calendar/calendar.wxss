@@ -16,6 +16,46 @@ page {
   padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
 }
 
+.calendar-filter {
+  height: 64rpx;
+  margin: 4rpx 6rpx 16rpx;
+  padding: 0 18rpx;
+  border-radius: 32rpx;
+  background: #FFFCF6;
+  border: 2rpx solid #EFE5D5;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.calendar-filter-hover {
+  background: #F7EFE2;
+}
+
+.filter-dot {
+  width: 10rpx;
+  height: 10rpx;
+  flex: none;
+  margin-right: 10rpx;
+  border-radius: 50%;
+}
+
+.filter-icon {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+}
+
+.filter-text {
+  font-size: 22rpx;
+  color: #3A342C;
+}
+
+.filter-hint {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: #8C6A37;
+}
+
 .calendar-card {
   margin-top: 8rpx;
   padding: 28rpx 20rpx 18rpx;

@@ -1,14 +1,17 @@
 const {
   NOTE_LIMIT,
-  STATUS_OPTIONS,
+  DEFAULT_TYPE_ID,
+  loadTypes,
+  getTypeById,
+  getStatusOptions,
   addRecord,
   getRecord,
   updateRecord,
   removeRecord,
-  getCurrentRecordDefaults,
 } = require('../../utils/records')
 const {
   formatDate,
+  formatTime,
   isValidDate,
   formatDateLabel,
 } = require('../../utils/date')
@@ -18,28 +21,28 @@ const {
   removePhoto,
 } = require('../../utils/photo')
 
-const STATUS_CARDS = STATUS_OPTIONS.map((item, index) => Object.assign({}, item, {
-  isLast: index === STATUS_OPTIONS.length - 1,
-}))
-
 Page({
   data: {
     isEdit: false,
     recordId: '',
     pageTitle: '记录打卡',
     introTitle: '记下这一刻',
-    introSub: '不用很准确，舒服地记录就好',
+    introSub: '选一个状态就好',
     today: '',
     date: '',
     dateLabel: '',
     time: '',
-    status: 'smooth',
+    status: 'normal',
+    statusOptions: [],
     note: '',
     photo: '',
     photoIsTemp: false,
     photoLoading: false,
     maxNote: NOTE_LIMIT,
-    statusOptions: STATUS_CARDS,
+    types: [],
+    selectedTypeId: '',
+    selectedType: null,
+    typeLocked: false,
     saving: false,
   },
 
@@ -54,6 +57,8 @@ Page({
     }
     this.originalPhoto = ''
 
+    const types = loadTypes()
+
     if (recordId) {
       const record = getRecord(recordId)
       if (!record) {
@@ -66,27 +71,50 @@ Page({
         }, 800)
         return
       }
+      const type = getTypeById(record.typeId, true) || {
+        id: record.typeId,
+        name: record.typeName,
+        icon: record.typeIcon,
+        color: record.typeColor,
+        statuses: [],
+      }
+      const statusOptions = getStatusOptions(record.typeId)
       this.originalPhoto = record.photo || ''
       this.setData({
         isEdit: true,
         recordId,
         pageTitle: '编辑记录',
-        introTitle: '调整这次记录',
-        introSub: '改一改，让它更贴近此刻的感受',
+        introTitle: `调整${type.name}`,
+        introSub: '改一改，让它更贴近此刻',
         today,
         date: record.date,
         dateLabel: formatDateLabel(record.date, today),
         time: record.time,
         status: record.status,
+        statusOptions,
         note: record.note,
         photo: record.photo || '',
         photoIsTemp: false,
+        types,
+        selectedTypeId: type.id,
+        selectedType: type,
+        typeLocked: true,
       })
       return
     }
 
-    const defaults = getCurrentRecordDefaults()
-    let date = options && options.date ? options.date : defaults.date
+    const requestedTypeId = options && options.typeId ? decodeURIComponent(options.typeId) : ''
+    const type = getTypeById(requestedTypeId)
+      || getTypeById(DEFAULT_TYPE_ID)
+      || types[0]
+    if (!type) {
+      wx.showToast({
+        title: '请先创建打卡类型',
+        icon: 'none',
+      })
+      return
+    }
+    let date = options && options.date ? options.date : today
     if (!isValidDate(date) || date > today) {
       date = today
     }
@@ -94,9 +122,18 @@ Page({
       today,
       date,
       dateLabel: formatDateLabel(date, today),
-      time: defaults.time,
+      time: formatTime(new Date()),
+      status: 'normal',
+      statusOptions: getStatusOptions(type.id),
       photo: pendingPhoto,
       photoIsTemp: Boolean(pendingPhoto),
+      types,
+      selectedTypeId: type.id,
+      selectedType: type,
+      typeLocked: false,
+      pageTitle: `记录${type.name}`,
+      introTitle: `记下${type.name}`,
+      introSub: '选一个状态就好',
     })
   },
 
@@ -112,6 +149,33 @@ Page({
     }
   },
 
+  onSelectType(event) {
+    if (this.data.isEdit) {
+      return
+    }
+    const typeId = event.currentTarget.dataset.typeId
+    const type = getTypeById(typeId)
+    if (!type || type.id === this.data.selectedTypeId) {
+      return
+    }
+    this.setData({
+      selectedTypeId: type.id,
+      selectedType: type,
+      status: 'normal',
+      statusOptions: getStatusOptions(type.id),
+      pageTitle: `记录${type.name}`,
+      introTitle: `记下${type.name}`,
+    })
+  },
+
+  onSelectStatus(event) {
+    const status = event.currentTarget.dataset.value
+    if (!status) {
+      return
+    }
+    this.setData({ status })
+  },
+
   onDateChange(event) {
     const date = event.detail.value
     this.setData({
@@ -123,12 +187,6 @@ Page({
   onTimeChange(event) {
     this.setData({
       time: event.detail.value,
-    })
-  },
-
-  onSelectStatus(event) {
-    this.setData({
-      status: event.currentTarget.dataset.value,
     })
   },
 
@@ -217,6 +275,13 @@ Page({
       })
       return
     }
+    if (!this.data.status) {
+      wx.showToast({
+        title: '请选择状态',
+        icon: 'none',
+      })
+      return
+    }
 
     this.setData({ saving: true })
 
@@ -247,6 +312,7 @@ Page({
     const payload = {
       date: this.data.date,
       time: this.data.time,
+      typeId: this.data.selectedTypeId,
       status: this.data.status,
       note: (this.data.note || '').trim(),
       photo: photoPath || '',

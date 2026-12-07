@@ -57,18 +57,23 @@ function normalizeIncoming(raw) {
     return null
   }
 
-  const status = VALID_STATUSES.indexOf(raw.status) > -1 ? raw.status : 'normal'
   const note = cleanString(raw.note, NOTE_LIMIT)
   const photoFileId = cleanString(raw.photoFileId, 512)
   const photoStatus = VALID_PHOTO_STATUSES.indexOf(raw.photoStatus) > -1
     ? raw.photoStatus
     : (photoFileId ? 'uploaded' : 'none')
+  const status = VALID_STATUSES.indexOf(raw.status) > -1 ? raw.status : 'normal'
   const now = Date.now()
   const clientCreatedAt = Math.max(1, toNumber(raw.clientCreatedAt) || now)
   const clientUpdatedAt = Math.max(clientCreatedAt, toNumber(raw.clientUpdatedAt) || clientCreatedAt)
 
   return {
     clientId,
+    typeId: cleanString(raw.typeId, 64) || 'sys_bowel',
+    typeKey: cleanString(raw.typeKey, 32) || 'bowel',
+    typeName: cleanString(raw.typeName, 20) || '便便',
+    typeIcon: cleanString(raw.typeIcon, 8) || '💩',
+    typeColor: cleanString(raw.typeColor, 16) || '#8C6A37',
     date,
     time,
     status,
@@ -123,7 +128,7 @@ exports.main = async (event) => {
 
       if (existing.data.length > 0) {
         const current = existing.data[0]
-        if (Number(current.clientUpdatedAt) >= incoming.clientUpdatedAt) {
+        if (Number(current.clientUpdatedAt) >= incoming.clientUpdatedAt && current.typeId) {
           results.push({
             ok: true,
             clientId: incoming.clientId,
@@ -138,6 +143,11 @@ exports.main = async (event) => {
         const nextVersion = Number(current.version || 0) + 1
         await records.doc(current._id).update({
           data: {
+            typeId: incoming.typeId,
+            typeKey: incoming.typeKey,
+            typeName: incoming.typeName,
+            typeIcon: incoming.typeIcon,
+            typeColor: incoming.typeColor,
             date: incoming.date,
             time: incoming.time,
             status: incoming.status,
@@ -164,6 +174,11 @@ exports.main = async (event) => {
         data: {
           _openid: openid,
           clientId: incoming.clientId,
+          typeId: incoming.typeId,
+          typeKey: incoming.typeKey,
+          typeName: incoming.typeName,
+          typeIcon: incoming.typeIcon,
+          typeColor: incoming.typeColor,
           date: incoming.date,
           time: incoming.time,
           status: incoming.status,

@@ -4,12 +4,15 @@
 
 当前版本实现的是 **本地优先 + 单向备份**：
 
-- 本地 `poop.records.v2` 仍是主数据
-- 开启后，打卡记录文字信息上传到微信云开发
-- 照片暂不上传，记录中的 `photoStatus` 会保留为 `pending`
+- 本地 `checkin.records.v2` 仍是主数据
+- 类型保存在 `checkin.types.v2`
+- 开启后，打卡记录、类型定义和照片会备份到微信云开发
+- 照片文件上传到云存储，记录中保存 `photoFileId`
 - 云端失败不会影响本地打卡
 
 ## 1. 创建云环境
+
+照片备份的云存储权限见 [cloud-photo-backup.md](cloud-photo-backup.md)。
 
 1. 用微信开发者工具打开项目
 2. 顶部点击「云开发」，创建一个环境（例如 `poop-prod`）
@@ -31,11 +34,23 @@ module.exports = {
 
 ```text
 records
+checkin_types
 ```
+
+`records` 保存打卡记录，`checkin_types` 保存用户自定义类型。
 
 建议权限设置为「仅创建者可读写」。实际写入都通过云函数完成，云函数使用管理员权限。
 
 创建索引：
+
+| 索引 | 字段 | 类型 |
+| --- | --- | --- |
+| 唯一索引 | `_openid` + `clientId` | 升序 |
+| 普通索引 | `_openid` + `updatedAt` | 升序 |
+| 普通索引 | `_openid` + `date` | 升序 |
+| 普通索引 | `_openid` + `typeId` + `date` | 升序 |
+
+`checkin_types` 索引：
 
 | 索引 | 字段 | 类型 |
 | --- | --- | --- |
@@ -49,9 +64,11 @@ records
 3. 云函数运行超时建议设置为 20 秒
 4. 确认 `syncRecords` 已部署成功
 
+自定义类型使用客户端直接读写 `checkin_types`，不需要额外云函数；集合权限必须设置为「仅创建者可读写」。
+
 ## 4. 开启备份
 
-打开小程序首页，会看到「云端备份」卡片：
+打开小程序的「我的 → 设置」，会看到「云端备份」卡片：
 
 1. 点击「去开启」
 2. 确认隐私提示
@@ -61,14 +78,20 @@ records
 首次升级时，本地旧数据会自动迁移：
 
 ```text
-poop.records.v1  ->  poop.records.v2
+poop.records.v2  ->  checkin.records.v2
+poop.records.v1  ->  checkin.records.v2
+checkin.records.v1 -> checkin.records.v2
 ```
 
 旧数据会额外备份到：
 
 ```text
+poop.records.v2.backup
 poop.records.v1.backup
+checkin.records.v1.backup
 ```
+
+旧便便记录会自动映射为 `bowel` 类型，原 `status` 保留，原 `data` 只提取 `data.status`，其余扩展字段不再进入新结构。
 
 ## 5. 数据结构
 
@@ -77,13 +100,17 @@ poop.records.v1.backup
 | 字段 | 说明 |
 | --- | --- |
 | `clientId` | 客户端稳定 ID，云端幂等键 |
+| `typeId` / `typeKey` | 类型 ID 和稳定 key |
+| `typeName` / `typeIcon` / `typeColor` | 类型展示快照 |
+| `status` | `smooth` / `normal` / `hard` |
+| `note` | 备注 |
+| `photoFileId` | 云存储 fileID |
+| `photoStatus` | `none` / `pending` / `uploaded` / `failed` |
 | `serverId` | 云数据库文档 ID |
 | `version` | 云端版本号 |
 | `syncState` | `pending` / `synced` / `failed` |
 | `syncedAt` | 最近同步时间 |
 | `deletedAt` | 软删除时间 |
-| `photoFileId` | 预留的云存储 fileID |
-| `photoStatus` | `none` / `pending` / `uploaded` / `failed` |
 
 云端字段与本地基本一致，另外包含 `_openid`、`createdAt`、`updatedAt`。
 
@@ -99,7 +126,7 @@ poop.records.v1.backup
 ## 7. 当前边界
 
 - 只做上传，不做云端下拉合并
-- 照片文件未上传，跨设备暂时看不到照片
+- 照片上传到云存储并保存 `photoFileId`；跨设备恢复仍需后续同步能力
 - 同一微信账号多设备同时编辑时，暂按最后写入时间处理
 - 用户换微信账号后，本地数据仍在本机，云端按 openid 隔离
 
@@ -133,9 +160,11 @@ poop.records.v1.backup
 
 - [ ] `config/cloud.js` 已填入正式环境 ID
 - [ ] `records` 集合与索引已创建
+- [ ] `checkin_types` 集合与索引已创建
 - [ ] `users` 集合已创建，权限为仅创建者可读写
 - [ ] `syncRecords` 云函数已部署
 - [ ] （仅企业主体）`care` 云函数及 `care_invites` / `care_links` 集合已创建
+- [ ] 云存储权限已设置，照片可正常上传和读取
 - [ ] 云函数超时已调整
 - [ ] 真机测试开启备份、弱网、断网、重试
 - [ ] 隐私保护指引已声明相机/相册及数据用途

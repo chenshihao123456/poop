@@ -1,0 +1,123 @@
+<navigation-bar
+  title="{{pageTitle}}"
+  back="{{true}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page">
+    <view class="intro">
+      <view class="intro-badge">
+        <text class="intro-badge-text">{{icon || '📌'}}</text>
+      </view>
+      <view class="intro-copy">
+        <text class="intro-title">{{isEdit ? '调整这个类型' : '创建一个自己的打卡类型'}}</text>
+        <text class="intro-sub">只保留名称、颜色和三个状态</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <text class="section-title">基本信息</text>
+      <text class="section-hint">简单一点就好</text>
+    </view>
+
+    <view class="form-card">
+      <view class="form-row">
+        <view class="form-copy">
+          <text class="form-label">类型名称</text>
+          <text class="form-hint">例如：喝水、阅读、冥想</text>
+        </view>
+        <input
+          class="name-input"
+          value="{{name}}"
+          maxlength="{{nameLimit}}"
+          placeholder="填写名称"
+          placeholder-class="field-placeholder"
+          bindinput="onNameInput"
+        />
+      </view>
+      <view class="form-divider"></view>
+      <view class="form-row">
+        <view class="form-copy">
+          <text class="form-label">图标</text>
+          <text class="form-hint">一个 emoji</text>
+        </view>
+        <input
+          class="icon-input"
+          value="{{icon}}"
+          maxlength="4"
+          placeholder="📌"
+          bindinput="onIconInput"
+        />
+      </view>
+      <view class="form-divider"></view>
+      <view class="color-row">
+        <view class="form-copy">
+          <text class="form-label">颜色</text>
+          <text class="form-hint">用于日历圆点</text>
+        </view>
+        <view class="color-list">
+          <view
+            wx:for="{{colors}}"
+            wx:key="*this"
+            class="color-dot {{color == item ? 'is-active' : ''}}"
+            style="background: {{item}}"
+            data-color="{{item}}"
+            bindtap="onColorTap"
+            aria-role="button"
+            aria-label="选择颜色"
+          ></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <text class="section-title">三个状态</text>
+      <text class="section-hint">像 顺畅 / 一般 / 费力</text>
+    </view>
+
+    <view class="form-card">
+      <view wx:for="{{statuses}}" wx:key="value">
+        <view class="form-row">
+          <view class="status-emoji">{{item.emoji}}</view>
+          <input
+            class="status-input"
+            value="{{item.label}}"
+            maxlength="8"
+            placeholder="状态名称"
+            placeholder-class="field-placeholder"
+            data-index="{{index}}"
+            bindinput="onStatusInput"
+          />
+        </view>
+        <view wx:if="{{index < statuses.length - 1}}" class="form-divider"></view>
+      </view>
+    </view>
+
+    <view class="status-note">
+      记录时只需要选一个状态，不需要填写复杂字段。
+    </view>
+
+    <view
+      class="save-btn {{saving ? 'is-busy' : ''}}"
+      hover-class="save-btn-hover"
+      bindtap="onSave"
+      aria-role="button"
+      aria-label="{{isEdit ? '保存类型' : '创建类型'}}"
+    >
+      <text wx:if="{{saving}}">保存中…</text>
+      <text wx:elif="{{isEdit}}">保存类型</text>
+      <text wx:else>创建类型</text>
+    </view>
+
+    <view
+      wx:if="{{isEdit}}"
+      class="delete-btn"
+      hover-class="delete-btn-hover"
+      bindtap="onDelete"
+      aria-role="button"
+    >删除这个类型</view>
+
+    <view class="page-foot">类型只属于你自己 · 不会公开</view>
+  </view>
+</scroll-view>

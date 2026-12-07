@@ -59,6 +59,158 @@ page {
   line-height: 1.5;
 }
 
+.type-lock {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 22rpx;
+  background: #FFFCF6;
+  border: 2rpx solid #EFE5D5;
+}
+
+.type-lock-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+}
+
+.type-lock-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+.type-lock-name {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #3A342C;
+}
+
+.type-lock-hint {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: #A29684;
+}
+
+.type-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.type-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 2rpx 2rpx 18rpx;
+}
+
+.type-chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 58rpx;
+  margin-right: 12rpx;
+  padding: 0 18rpx;
+  border-radius: 29rpx;
+  background: #FFFCF6;
+  border: 2rpx solid #EADCC8;
+  box-sizing: border-box;
+}
+
+.type-chip.is-active {
+  background: #2C2923;
+  border-color: #2C2923;
+}
+
+.type-chip-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+}
+
+.type-chip-icon {
+  margin-right: 6rpx;
+  font-size: 24rpx;
+}
+
+.type-chip-name {
+  font-size: 22rpx;
+  color: #5C5347;
+}
+
+.type-chip.is-active .type-chip-name {
+  color: #FFF9EF;
+}
+
+.field-row {
+  min-height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field-copy {
+  flex: none;
+  max-width: 240rpx;
+}
+
+.field-control {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: 18rpx;
+}
+
+.field-input {
+  width: 100%;
+  height: 64rpx;
+  text-align: right;
+  font-size: 26rpx;
+  color: #2C2923;
+}
+
+.field-placeholder {
+  color: #B8AD9C;
+}
+
+.field-picker {
+  min-width: 180rpx;
+  height: 64rpx;
+  padding: 0 20rpx;
+  border-radius: 32rpx;
+  background: #F7EFE2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 25rpx;
+  color: #2C2923;
+}
+
+.field-required {
+  color: #B05C45;
+  font-size: 22rpx;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+}
+
+.rating-star {
+  margin-left: 8rpx;
+  font-size: 38rpx;
+  color: #DED2BF;
+  line-height: 1;
+}
+
+.rating-star.is-active {
+  color: #F0B45E;
+}
+
 .form-card {
   padding: 4rpx 28rpx;
   border: 2rpx solid #EFE5D5;

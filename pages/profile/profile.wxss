@@ -50,6 +50,53 @@ page {
   border-radius: 34rpx;
 }
 
+.avatar-editor {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-action {
+  margin-left: 14rpx;
+  padding: 6rpx 4rpx;
+  font-size: 21rpx;
+  color: #8C6A37;
+}
+
+.avatar-action.is-danger {
+  color: #B05C45;
+}
+
+.profile-avatar-thumb {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 12rpx;
+  border-radius: 18rpx;
+  background: #F0E2CC;
+}
+
+.profile-avatar-text {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 12rpx;
+  border-radius: 18rpx;
+  background: #F0E2CC;
+  color: #8C6A37;
+  font-size: 24rpx;
+  line-height: 56rpx;
+  text-align: center;
+}
+
+.profile-privacy-tip {
+  padding: 8rpx 8rpx 0;
+  font-size: 19rpx;
+  color: #A29684;
+}
+
 .login-banner {
   margin-top: 20rpx;
   padding: 22rpx 24rpx;
@@ -97,6 +144,16 @@ page {
 
 .login-btn-hover {
   opacity: 0.86;
+}
+
+.avatar-missing-tip {
+  margin-top: 14rpx;
+  padding: 14rpx 20rpx;
+  border-radius: 16rpx;
+  background: #F3EBDD;
+  font-size: 20rpx;
+  color: #8C6A37;
+  line-height: 1.5;
 }
 
 .profile-main {
@@ -263,6 +320,14 @@ page {
 .info-value {
   font-size: 21rpx;
   color: #8C8172;
+}
+
+.home-type-value {
+  display: block;
+  max-width: 380rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .info-sep {

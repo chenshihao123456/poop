@@ -8,8 +8,16 @@ function buildCalendar(options) {
   const today = options.today
 
   const countMap = {}
+  const colorMap = {}
   records.forEach((record) => {
     countMap[record.date] = (countMap[record.date] || 0) + 1
+    if (!colorMap[record.date]) {
+      colorMap[record.date] = []
+    }
+    const color = record.typeColor || '#D08B43'
+    if (colorMap[record.date].indexOf(color) < 0) {
+      colorMap[record.date].push(color)
+    }
   })
 
   const firstDay = new Date(year, month, 1)
@@ -20,10 +28,7 @@ function buildCalendar(options) {
     const cellDate = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
     const dateStr = formatDate(cellDate)
     const count = countMap[dateStr] || 0
-    const dots = []
-    for (let dotIndex = 0; dotIndex < Math.min(count, 3); dotIndex += 1) {
-      dots.push(dotIndex)
-    }
+    const dots = (colorMap[dateStr] || []).slice(0, 3)
     days.push({
       key: dateStr,
       date: dateStr,

@@ -1,4 +1,6 @@
 const cloudSync = require('./utils/cloud-sync')
+const cloudPhoto = require('./utils/cloud-photo')
+const cloudTypes = require('./utils/cloud-types')
 
 App({
   globalData: {
@@ -19,5 +21,8 @@ App({
 
   onShow() {
     cloudSync.scheduleSync()
+    cloudPhoto.scheduleBackup()
+    cloudTypes.syncTypes()
+      .catch(() => {})
   },
 })

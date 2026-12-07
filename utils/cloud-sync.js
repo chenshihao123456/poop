@@ -1,7 +1,7 @@
 const config = require('../config/cloud')
 const store = require('./record-store')
 
-const CONSENT_KEY = 'poop.cloud.consent.v1'
+const CONSENT_KEY = 'poop.cloud.consent.v2'
 const LAST_SYNC_KEY = 'poop.cloud.lastSync.v1'
 const FUNCTION_NAME = config.functionName || 'syncRecords'
 const BATCH_SIZE = Math.max(1, Math.min(50, Number(config.batchSize) || 10))
@@ -259,6 +259,11 @@ function callFunction(data) {
 function toCloudPayload(record) {
   return {
     clientId: record.clientId,
+    typeId: record.typeId,
+    typeKey: record.typeKey,
+    typeName: record.typeName,
+    typeIcon: record.typeIcon,
+    typeColor: record.typeColor,
     date: record.date,
     time: record.time,
     status: record.status,

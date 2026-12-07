@@ -1,6 +1,7 @@
 const {
   loadRecords,
-  getStatusMeta,
+  getRecordSummary,
+  getTypeById,
 } = require('../../utils/records')
 const {
   WEEKDAYS,
@@ -15,6 +16,10 @@ const {
   canGoToNextMonth,
 } = require('../../utils/calendar')
 const cloudSync = require('../../utils/cloud-sync')
+const {
+  loadSelectedTypeId,
+  loadCalendarShowAll,
+} = require('../../utils/preferences')
 
 Page({
   data: {
@@ -38,6 +43,10 @@ Page({
       streak: 0,
     },
     canGoNext: false,
+    showAllTypes: false,
+    filterName: '运动',
+    filterIcon: '🏃',
+    filterColor: '#D08B43',
   },
 
   onShow() {
@@ -47,6 +56,16 @@ Page({
       pendingDate = app.globalData.pendingDate
       app.globalData.pendingDate = ''
     }
+    const selectedTypeId = loadSelectedTypeId() || 'sys_exercise'
+    const currentType = getTypeById(selectedTypeId) || getTypeById('sys_exercise')
+    this.currentType = currentType
+    this.showAllTypes = loadCalendarShowAll()
+    this.setData({
+      showAllTypes: this.showAllTypes,
+      filterName: currentType ? currentType.name : '运动',
+      filterIcon: currentType ? currentType.icon : '🏃',
+      filterColor: currentType ? currentType.color : '#D08B43',
+    })
     this.refresh(pendingDate || this.data.selectedDate || formatDate(new Date()))
     cloudSync.scheduleSync()
   },
@@ -61,18 +80,19 @@ Page({
     const selectedDate = parseDate(selected)
     const year = selectedDate.getFullYear()
     const month = selectedDate.getMonth()
-    const records = loadRecords()
+    const allRecords = loadRecords()
+    const records = this.showAllTypes
+      ? allRecords
+      : allRecords.filter((record) => (
+        record.typeId === (this.currentType && this.currentType.id)
+      ))
     const stats = getMonthSummary(records, year, month, today)
     const selectedRecords = records
       .filter((record) => record.date === selected)
       .sort((a, b) => a.time.localeCompare(b.time))
-      .map((record) => {
-        const meta = getStatusMeta(record.status)
-        return Object.assign({}, record, {
-          statusLabel: meta.label,
-          statusEmoji: meta.emoji,
-        })
-      })
+      .map((record) => Object.assign({}, record, {
+        summary: getRecordSummary(record),
+      }))
 
     this.setData({
       today,
@@ -146,8 +166,16 @@ Page({
   },
 
   addSelected() {
+    let url = `/pages/record/record?date=${this.data.selectedDate}`
+    if (!this.showAllTypes && this.currentType) {
+      url += `&typeId=${encodeURIComponent(this.currentType.id)}`
+    }
+    wx.navigateTo({ url })
+  },
+
+  onGoSettings() {
     wx.navigateTo({
-      url: `/pages/record/record?date=${this.data.selectedDate}`,
+      url: '/pages/settings/settings',
     })
   },
 

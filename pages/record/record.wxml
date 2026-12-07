@@ -8,13 +8,49 @@
   <view class="page">
     <view class="intro">
       <view class="intro-badge">
-        <text class="intro-badge-text">✍️</text>
+        <text class="intro-badge-text">{{selectedType.icon || '✍️'}}</text>
       </view>
       <view class="intro-copy">
         <text class="intro-title">{{introTitle}}</text>
         <text class="intro-sub">{{introSub}}</text>
       </view>
     </view>
+
+    <view wx:if="{{typeLocked}}" class="type-lock">
+      <view class="type-lock-dot" style="background: {{selectedType.color}}"></view>
+      <text class="type-lock-icon">{{selectedType.icon}}</text>
+      <text class="type-lock-name">{{selectedType.name}}</text>
+      <text class="type-lock-hint">类型不可修改</text>
+    </view>
+
+    <block wx:else>
+      <view class="section-head">
+        <text class="section-title">选择类型</text>
+        <text class="section-hint">这次想记什么</text>
+      </view>
+      <scroll-view
+        class="type-scroll"
+        scroll-x
+        enable-flex="{{true}}"
+        show-scrollbar="{{false}}"
+      >
+        <view class="type-list">
+          <view
+            wx:for="{{types}}"
+            wx:key="id"
+            class="type-chip {{selectedTypeId == item.id ? 'is-active' : ''}}"
+            data-type-id="{{item.id}}"
+            bindtap="onSelectType"
+            aria-role="button"
+            aria-label="选择{{item.name}}"
+          >
+            <view class="type-chip-dot" style="background: {{item.color}}"></view>
+            <text class="type-chip-icon">{{item.icon}}</text>
+            <text class="type-chip-name">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </block>
 
     <view class="form-card">
       <view class="form-row">
@@ -53,7 +89,7 @@
     </view>
 
     <view class="section-head">
-      <text class="section-title">感觉如何</text>
+      <text class="section-title">状态</text>
       <text class="section-hint">选一个最接近的</text>
     </view>
 
@@ -61,22 +97,21 @@
       <view
         wx:for="{{statusOptions}}"
         wx:key="value"
-        class="status-card {{status == item.value ? 'is-active' : ''}} {{item.isLast ? 'is-last' : ''}}"
+        class="status-card {{status == item.value ? 'is-active' : ''}} {{index == statusOptions.length - 1 ? 'is-last' : ''}}"
         hover-class="status-card-hover"
-        bindtap="onSelectStatus"
         data-value="{{item.value}}"
+        bindtap="onSelectStatus"
         aria-role="button"
         aria-label="{{item.label}}"
       >
         <text class="status-emoji">{{item.emoji}}</text>
         <text class="status-name">{{item.label}}</text>
-        <text class="status-desc">{{item.desc}}</text>
       </view>
     </view>
 
     <view class="section-head">
       <text class="section-title">现场照片</text>
-      <text class="section-hint">选填 · 仅存本机</text>
+      <text class="section-hint">选填 · 可备份到云端</text>
     </view>
 
     <view class="photo-card">
@@ -122,12 +157,12 @@
           <text>+</text>
         </view>
         <text class="photo-empty-title">拍照或从相册选择</text>
-        <text class="photo-empty-sub">照片仅保存在本机</text>
+        <text class="photo-empty-sub">开启云端备份后可同步</text>
       </view>
     </view>
 
     <view class="section-head">
-      <text class="section-title">想说点什么</text>
+      <text class="section-title">想补充点什么</text>
       <text class="section-hint">选填</text>
     </view>
 
@@ -137,7 +172,7 @@
         value="{{note}}"
         maxlength="{{maxNote}}"
         auto-height
-        placeholder="比如：今天很顺畅，水也喝够了"
+        placeholder="比如：今天状态不错，下次继续"
         placeholder-class="note-placeholder"
         bindinput="onNoteInput"
         show-confirm-bar="{{false}}"
@@ -166,6 +201,6 @@
       aria-label="删除这条记录"
     >删除这条记录</view>
 
-    <view class="privacy-tip">记录仅保存在本机，不会上传</view>
+    <view class="privacy-tip">记录先保存在本机 · 开启云端备份后会上传</view>
   </view>
 </scroll-view>

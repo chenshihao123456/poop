@@ -6,6 +6,22 @@
 />
 <scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
   <view class="page">
+    <view
+      class="calendar-filter"
+      hover-class="calendar-filter-hover"
+      bindtap="onGoSettings"
+      aria-role="button"
+      aria-label="日历类型显示设置"
+    >
+      <view
+        class="filter-dot"
+        style="background: {{showAllTypes ? '#B8AD9C' : filterColor}}"
+      ></view>
+      <text wx:if="{{!showAllTypes}}" class="filter-icon">{{filterIcon}}</text>
+      <text class="filter-text">{{showAllTypes ? '显示全部类型' : '仅显示：' + filterName}}</text>
+      <text class="filter-hint">设置 ›</text>
+    </view>
+
     <view class="calendar-card">
       <view class="cal-head">
         <view class="cal-title-wrap">
@@ -61,6 +77,7 @@
               wx:for-index="dotIndex"
               wx:key="*this"
               class="dot"
+              style="background: {{dot}}"
             ></view>
           </view>
         </view>

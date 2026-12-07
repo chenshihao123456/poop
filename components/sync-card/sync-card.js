@@ -1,4 +1,6 @@
 const cloudSync = require('../../utils/cloud-sync')
+const cloudPhoto = require('../../utils/cloud-photo')
+const cloudTypes = require('../../utils/cloud-types')
 const { formatDateTime } = require('../../utils/date')
 
 Component({
@@ -24,6 +26,7 @@ Component({
         this.applySyncState(state)
       })
       cloudSync.scheduleSync()
+      cloudPhoto.scheduleBackup()
     },
 
     detached() {
@@ -38,6 +41,7 @@ Component({
     show() {
       this.applySyncState(cloudSync.getState())
       cloudSync.scheduleSync()
+      cloudPhoto.scheduleBackup()
     },
   },
 
@@ -132,7 +136,7 @@ Component({
       if (!state.consent) {
         wx.showModal({
           title: '开启云端备份',
-          content: '将把本机打卡记录（文字信息，暂不含照片文件）备份到微信云开发。开启后会在联网时自动同步。',
+          content: '将把本机打卡记录、自定义类型和已添加的照片备份到微信云开发。开启后会在联网时自动同步。',
           confirmText: '开启',
           success: (res) => {
             if (!res.confirm) {
@@ -140,6 +144,8 @@ Component({
             }
             cloudSync.grantConsent()
             this.applySyncState(cloudSync.getState())
+            cloudTypes.syncTypes(true).catch(() => {})
+            cloudPhoto.scheduleBackup(0)
             cloudSync.syncNow()
               .then(() => {
                 const nextState = cloudSync.getState()
@@ -159,6 +165,8 @@ Component({
         return
       }
 
+      cloudPhoto.scheduleBackup(0)
+      cloudTypes.syncTypes(true).catch(() => {})
       cloudSync.syncNow()
         .then(() => {
           const nextState = cloudSync.getState()
