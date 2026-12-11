@@ -1,0 +1,43 @@
+<navigation-bar
+  title="意见与建议"
+  back="{{true}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
+    <view class="feedback-intro">
+      <text class="feedback-title">说说你的想法</text>
+      <text class="feedback-sub">一句话也可以，帮助我们把这个小工具做得更好。</text>
+    </view>
+
+    <view class="feedback-card">
+      <textarea
+        class="feedback-input"
+        value="{{content}}"
+        maxlength="{{maxLength}}"
+        placeholder="写下你的建议、遇到的问题，或者希望增加的功能…"
+        placeholder-class="feedback-placeholder"
+        bindinput="onInput"
+        auto-height
+      />
+      <view class="feedback-meta">
+        <text class="feedback-required">必填</text>
+        <text class="feedback-count">{{content.length}} / {{maxLength}}</text>
+      </view>
+    </view>
+
+    <button
+      class="feedback-submit {{!canSubmit || submitting ? 'is-disabled' : ''}}"
+      hover-class="feedback-submit-hover"
+      loading="{{submitting}}"
+      disabled="{{!canSubmit || submitting}}"
+      bindtap="onSubmit"
+    >{{submitting ? '提交中…' : '提交建议'}}</button>
+
+    <view class="feedback-note">
+      <text>反馈内容仅用于问题排查和功能改进。</text>
+      <text>不会自动附带你的打卡记录、照片或个人信息。</text>
+    </view>
+  </view>
+</scroll-view>

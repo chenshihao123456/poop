@@ -63,6 +63,9 @@ function normalizeIncoming(raw) {
     ? raw.photoStatus
     : (photoFileId ? 'uploaded' : 'none')
   const status = VALID_STATUSES.indexOf(raw.status) > -1 ? raw.status : 'normal'
+  const numericValue = toNumber(raw.value)
+  const value = numericValue > 0 ? Math.round(numericValue * 10) / 10 : 0
+  const valueUnit = cleanString(raw.valueUnit, 8)
   const now = Date.now()
   const clientCreatedAt = Math.max(1, toNumber(raw.clientCreatedAt) || now)
   const clientUpdatedAt = Math.max(clientCreatedAt, toNumber(raw.clientUpdatedAt) || clientCreatedAt)
@@ -77,6 +80,8 @@ function normalizeIncoming(raw) {
     date,
     time,
     status,
+    value,
+    valueUnit,
     note,
     photoFileId,
     photoStatus,
@@ -93,6 +98,121 @@ exports.main = async (event) => {
     return {
       ok: false,
       message: 'unauthorized',
+    }
+  }
+
+  if (event && event.action === 'purge-fitness') {
+    let deleted = 0
+    const files = []
+    try {
+      for (let index = 0; index < 50; index += 1) {
+        const result = await records
+          .where({ _openid: openid, typeId: 'sys_fitness' })
+          .limit(100)
+          .get()
+        const list = result.data || []
+        if (!list.length) {
+          break
+        }
+        for (let itemIndex = 0; itemIndex < list.length; itemIndex += 1) {
+          const item = list[itemIndex]
+          if (item.photoFileId) {
+            files.push(item.photoFileId)
+          }
+          await records.doc(item._id).remove()
+          deleted += 1
+        }
+      }
+      if (files.length && typeof cloud.deleteFile === 'function') {
+        try {
+          await cloud.deleteFile({ fileList: files })
+        } catch (error) {
+          console.error('purge fitness photos failed', error)
+        }
+      }
+      return {
+        ok: true,
+        deleted,
+      }
+    } catch (error) {
+      console.error('purge fitness records failed', error)
+      return {
+        ok: false,
+        message: 'purge failed',
+      }
+    }
+  }
+
+  if (event && event.action === 'purge-type') {
+    const typeId = cleanString(event.typeId, 64)
+    if (!typeId || typeId.indexOf('type_') !== 0) {
+      return {
+        ok: false,
+        message: 'invalid type',
+      }
+    }
+    let deleted = 0
+    const files = []
+    try {
+      for (let index = 0; index < 50; index += 1) {
+        const result = await records
+          .where({ _openid: openid, typeId })
+          .limit(100)
+          .get()
+        const list = result.data || []
+        if (!list.length) {
+          break
+        }
+        for (let itemIndex = 0; itemIndex < list.length; itemIndex += 1) {
+          const item = list[itemIndex]
+          if (item.photoFileId) {
+            files.push(item.photoFileId)
+          }
+          await records.doc(item._id).remove()
+          deleted += 1
+        }
+      }
+      if (files.length && typeof cloud.deleteFile === 'function') {
+        try {
+          await cloud.deleteFile({ fileList: files })
+        } catch (error) {
+          console.error('purge type photos failed', error)
+        }
+      }
+      return {
+        ok: true,
+        deleted,
+      }
+    } catch (error) {
+      console.error('purge type records failed', error)
+      return {
+        ok: false,
+        message: 'purge type failed',
+      }
+    }
+  }
+
+  if (event && event.action === 'pull') {
+    const offset = Math.max(0, Number(event.offset) || 0)
+    const limit = Math.max(1, Math.min(100, Number(event.limit) || 100))
+    try {
+      const result = await records
+        .where({ _openid: openid })
+        .skip(offset)
+        .limit(limit)
+        .get()
+      const list = result.data || []
+      return {
+        ok: true,
+        records: list,
+        hasMore: list.length === limit,
+      }
+    } catch (error) {
+      console.error('pull records failed', error)
+      return {
+        ok: false,
+        message: 'pull failed',
+      }
     }
   }
 
@@ -151,6 +271,8 @@ exports.main = async (event) => {
             date: incoming.date,
             time: incoming.time,
             status: incoming.status,
+            value: incoming.value,
+            valueUnit: incoming.valueUnit,
             note: incoming.note,
             photoFileId: incoming.photoFileId,
             photoStatus: incoming.photoStatus,
@@ -182,6 +304,8 @@ exports.main = async (event) => {
           date: incoming.date,
           time: incoming.time,
           status: incoming.status,
+          value: incoming.value,
+          valueUnit: incoming.valueUnit,
           note: incoming.note,
           photoFileId: incoming.photoFileId,
           photoStatus: incoming.photoStatus,

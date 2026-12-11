@@ -1,6 +1,7 @@
 const cloudSync = require('./utils/cloud-sync')
 const cloudPhoto = require('./utils/cloud-photo')
-const cloudTypes = require('./utils/cloud-types')
+const cloudRecords = require('./utils/cloud-records')
+const theme = require('./utils/theme')
 
 App({
   globalData: {
@@ -9,20 +10,20 @@ App({
   },
 
   onLaunch() {
+    theme.applyChrome(theme.getTheme())
     cloudSync.init()
     if (typeof wx.onNetworkStatusChange === 'function') {
       wx.onNetworkStatusChange((res) => {
         if (res.isConnected) {
-          cloudSync.scheduleSync()
+          cloudRecords.syncAll().catch(() => {})
         }
       })
     }
   },
 
   onShow() {
-    cloudSync.scheduleSync()
+    theme.applyChrome(theme.getTheme())
+    cloudRecords.syncAll().catch(() => {})
     cloudPhoto.scheduleBackup()
-    cloudTypes.syncTypes()
-      .catch(() => {})
   },
 })

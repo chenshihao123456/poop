@@ -1,11 +1,51 @@
-.record-item {
+.record-swipe {
+  position: relative;
   margin-top: 16rpx;
+  overflow: hidden;
+  border-radius: 24rpx;
+}
+
+.record-item {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   padding: 22rpx 20rpx;
   border-radius: 24rpx;
   background: #F8F2E7;
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  transition: transform 0.2s ease;
+}
+
+.record-item.is-swiping {
+  transition: none;
+}
+
+.record-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 140rpx;
+  height: 100%;
+  border-radius: 0 24rpx 24rpx 0;
+  background: #B05C45;
+  color: #FFF9EF;
+  font-size: 23rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.record-swipe.is-open .record-delete {
+  opacity: 1;
+  visibility: visible;
 }
 
 .record-item-hover {
@@ -91,4 +131,38 @@
   margin-left: 12rpx;
   font-size: 32rpx;
   color: #C0B4A3;
+}
+
+.record-item.theme-dark {
+  background: #23211C;
+}
+
+.record-item.theme-dark .record-emoji {
+  background: #2C2822;
+}
+
+.record-item.theme-dark .record-time {
+  color: #F2EBDD;
+}
+
+.record-item.theme-dark .record-date,
+.record-item.theme-dark .record-note,
+.record-item.theme-dark .record-chevron {
+  color: #A99C88;
+}
+
+.record-item.theme-dark .record-type {
+  background: #302B23;
+}
+
+.record-item.theme-dark .record-summary {
+  color: #D8CCB9;
+}
+
+.record-item.theme-dark .record-note.is-placeholder {
+  color: #7E7365;
+}
+
+.record-item.theme-dark .record-photo {
+  background: #302B23;
 }

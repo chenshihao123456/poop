@@ -11,9 +11,14 @@ const PHOTO_STATES = ['none', 'pending', 'uploaded', 'failed']
 const STATUS_VALUES = ['smooth', 'normal', 'hard']
 const TYPE_KEYS = {
   sys_exercise: { key: 'exercise', name: '运动', icon: '🏃', color: '#D08B43' },
-  sys_fitness: { key: 'fitness', name: '健身', icon: '🏋️', color: '#6F8A63' },
   sys_mood: { key: 'mood', name: '心情', icon: '🌤️', color: '#C58A9A' },
   sys_diet: { key: 'diet', name: '饮食', icon: '🥗', color: '#B08A5A' },
+  sys_height: { key: 'height', name: '身高', icon: '📏', color: '#6F8A63', valueUnit: 'cm' },
+  sys_weight: { key: 'weight', name: '体重', icon: '⚖️', color: '#B08A5A', valueUnit: 'kg' },
+  sys_period: { key: 'period', name: '大姨妈', icon: '🩸', color: '#C58A9A' },
+  sys_allergy: { key: 'allergy', name: '过敏', icon: '🤧', color: '#B05C45' },
+  sys_sleep: { key: 'sleep', name: '睡眠', icon: '😴', color: '#7C8FA8' },
+  sys_haircut: { key: 'haircut', name: '理发', icon: '💈', color: '#7C8FA8' },
   sys_bowel: { key: 'bowel', name: '便便', icon: '💩', color: '#8C6A37' },
 }
 
@@ -73,6 +78,13 @@ function normalizeRecord(raw) {
   const note = typeof raw.note === 'string' ? raw.note.slice(0, NOTE_LIMIT) : ''
   const photo = typeof raw.photo === 'string' ? raw.photo : ''
   const photoFileId = typeof raw.photoFileId === 'string' ? raw.photoFileId : ''
+  const numericValue = Number(raw.value)
+  const value = Number.isFinite(numericValue) && numericValue > 0
+    ? Math.round(numericValue * 10) / 10
+    : 0
+  const valueUnit = typeof raw.valueUnit === 'string' && raw.valueUnit
+    ? raw.valueUnit.slice(0, 8)
+    : (typeMeta.valueUnit || '')
   const id = String(raw.id || raw.clientId || createId())
   const clientId = String(raw.clientId || id)
   const createdAt = Number(raw.createdAt) || Date.now()
@@ -106,6 +118,8 @@ function normalizeRecord(raw) {
     date: raw.date,
     time: raw.time,
     status,
+    value,
+    valueUnit,
     note,
     photo,
     photoFileId,
@@ -239,10 +253,15 @@ function updateRecord(id, patch) {
     return null
   }
 
+  const photoRemoved = Boolean(patch) && patch.photoRemoved === true
   const photoChanged = Boolean(patch)
     && Object.prototype.hasOwnProperty.call(patch, 'photo')
     && patch.photo !== previous.photo
-  if (photoChanged) {
+  if (photoRemoved) {
+    record.photo = ''
+    record.photoStatus = 'none'
+    record.photoFileId = ''
+  } else if (photoChanged) {
     record.photoStatus = record.photo ? 'pending' : 'none'
     record.photoFileId = ''
   }
@@ -388,6 +407,8 @@ function mergeCloudRecords(cloudRecords) {
         date: cloud.date,
         time: cloud.time,
         status: cloud.status,
+        value: Number(cloud.value) || 0,
+        valueUnit: typeof cloud.valueUnit === 'string' ? cloud.valueUnit : '',
         note: cloud.note,
         photo: '',
         photoFileId: cloud.photoFileId,
@@ -409,10 +430,12 @@ function mergeCloudRecords(cloudRecords) {
     }
 
     const local = records[localIndex]
-    if (local.syncState !== 'synced') {
-      return
-    }
-    if (cloudUpdatedAt && cloudUpdatedAt < local.updatedAt) {
+    if (local.syncState === 'synced') {
+      if (cloudUpdatedAt && cloudUpdatedAt < local.updatedAt) {
+        return
+      }
+    } else if (cloudUpdatedAt <= local.updatedAt) {
+      // 本地还有未上传的修改，且时间不比云端旧，保留本地等待上传。
       return
     }
 
@@ -437,8 +460,14 @@ function mergeCloudRecords(cloudRecords) {
       local.typeColor = typeof cloud.typeColor === 'string' ? cloud.typeColor : local.typeColor
     }
     local.status = STATUS_VALUES.indexOf(cloud.status) > -1 ? cloud.status : local.status
+    local.value = Number(cloud.value) || 0
+    local.valueUnit = typeof cloud.valueUnit === 'string' ? cloud.valueUnit : local.valueUnit
     local.note = typeof cloud.note === 'string' ? cloud.note.slice(0, NOTE_LIMIT) : local.note
-    local.photoFileId = typeof cloud.photoFileId === 'string' ? cloud.photoFileId : local.photoFileId
+    const nextPhotoFileId = typeof cloud.photoFileId === 'string' ? cloud.photoFileId : ''
+    if (nextPhotoFileId !== local.photoFileId) {
+      local.photo = ''
+    }
+    local.photoFileId = nextPhotoFileId
     local.photoStatus = PHOTO_STATES.indexOf(cloud.photoStatus) > -1
       ? cloud.photoStatus
       : local.photoStatus
@@ -456,6 +485,33 @@ function mergeCloudRecords(cloudRecords) {
     persist(records, true)
   }
   return changed
+}
+
+function purgeRecordsByType(typeId, typeKey) {
+  if (!typeId && !typeKey) {
+    return []
+  }
+  const records = loadAllRecords()
+  const kept = []
+  const removed = []
+  records.forEach((record) => {
+    const matched = record && (
+      (typeId && record.typeId === typeId)
+      || (typeKey && record.typeKey === typeKey)
+    )
+    if (matched) {
+      removed.push(record)
+    } else {
+      kept.push(record)
+    }
+  })
+  if (!removed.length) {
+    return []
+  }
+  if (!persist(kept)) {
+    return []
+  }
+  return removed
 }
 
 function getCurrentRecordDefaults() {
@@ -491,5 +547,6 @@ module.exports = {
   markPhotoUploaded,
   markSynced,
   mergeCloudRecords,
+  purgeRecordsByType,
   getCurrentRecordDefaults,
 }

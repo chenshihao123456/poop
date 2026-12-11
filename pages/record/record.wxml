@@ -4,8 +4,8 @@
   color="#2C2923"
   background="#F8F4EC"
 />
-<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
-  <view class="page">
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
     <view class="intro">
       <view class="intro-badge">
         <text class="intro-badge-text">{{selectedType.icon || '✍️'}}</text>
@@ -88,6 +88,36 @@
       </view>
     </view>
 
+    <view wx:if="{{metric}}" class="section-head">
+      <text class="section-title">数值</text>
+      <text class="section-hint">必填</text>
+    </view>
+
+    <view wx:if="{{metric}}" class="form-card metric-card">
+      <view class="metric-row">
+        <view class="form-copy">
+          <text class="form-label">{{metric.label}}</text>
+          <text class="form-hint">填写具体数值</text>
+        </view>
+        <view class="metric-control">
+          <input
+            class="metric-input"
+            type="digit"
+            maxlength="6"
+            value="{{valueInput}}"
+            placeholder="{{metric.placeholder}}"
+            placeholder-class="metric-placeholder"
+            bindinput="onValueInput"
+          />
+          <text class="metric-unit">{{metric.unit}}</text>
+        </view>
+      </view>
+    </view>
+    <text
+      wx:if="{{metric && autoStatusTip}}"
+      class="metric-auto-tip {{statusAuto ? 'is-auto' : ''}}"
+    >{{autoStatusTip}}</text>
+
     <view class="section-head">
       <text class="section-title">状态</text>
       <text class="section-hint">选一个最接近的</text>
@@ -115,17 +145,17 @@
     </view>
 
     <view class="photo-card">
-      <view wx:if="{{photo}}" class="photo-preview">
+      <view wx:if="{{photoSrc}}" class="photo-preview">
         <image
           class="photo-image"
-          src="{{photo}}"
+          src="{{photoSrc}}"
           mode="aspectFill"
           bindtap="onPreviewPhoto"
           aria-role="button"
           aria-label="预览照片"
         />
         <view class="photo-bar">
-          <text class="photo-tip">{{photoLoading ? '正在读取照片…' : '照片已添加'}}</text>
+          <text class="photo-tip">{{photoLoading ? '正在读取照片…' : photoTip}}</text>
           <view class="photo-actions">
             <view
               class="photo-action"
@@ -141,12 +171,12 @@
         </view>
       </view>
 
-      <view wx:if="{{!photo && photoLoading}}" class="photo-empty">
+      <view wx:if="{{!photoSrc && photoLoading}}" class="photo-empty">
         <text class="photo-empty-title">正在读取照片…</text>
       </view>
 
       <view
-        wx:if="{{!photo && !photoLoading}}"
+        wx:if="{{!photoSrc && !photoLoading}}"
         class="photo-empty"
         hover-class="photo-empty-hover"
         bindtap="onChoosePhoto"

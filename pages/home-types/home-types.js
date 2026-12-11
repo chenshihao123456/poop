@@ -1,4 +1,6 @@
 const { loadTypes } = require('../../utils/records')
+const theme = require('../../utils/theme')
+const { deleteCustomTypeWithRecords } = require('../../utils/custom-type-cleanup')
 const {
   getOrderedTypes,
   saveTypeOrder,
@@ -21,6 +23,7 @@ function getWindowWidth() {
 
 Page({
   data: {
+    theme: theme.getTheme(),
     orderedTypes: [],
     renderItems: [],
     listHeight: 0,
@@ -38,6 +41,11 @@ Page({
   },
 
   onShow() {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
     if (this.rowStepPx) {
       this.loadOrderedTypes()
     }
@@ -188,6 +196,37 @@ Page({
     }
     wx.navigateTo({
       url: `/pages/type/type?id=${encodeURIComponent(id)}`,
+    })
+  },
+
+  onDeleteType(event) {
+    const typeId = event.currentTarget.dataset.id
+    const type = this.data.orderedTypes.find((item) => item.id === typeId)
+    if (!type || type.builtin) {
+      return
+    }
+    wx.showModal({
+      title: '删除类型',
+      content: `删除「${type.name}」后，历史记录和照片也会删除，且不可恢复。确定删除吗？`,
+      confirmText: '删除',
+      confirmColor: '#B05C45',
+      success: (res) => {
+        if (!res.confirm) {
+          return
+        }
+        if (!deleteCustomTypeWithRecords(typeId)) {
+          wx.showToast({
+            title: '删除失败',
+            icon: 'none',
+          })
+          return
+        }
+        this.loadOrderedTypes()
+        wx.showToast({
+          title: '已删除',
+          icon: 'success',
+        })
+      },
     })
   },
 

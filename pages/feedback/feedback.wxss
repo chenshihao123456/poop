@@ -1,0 +1,155 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #F8F4EC;
+}
+
+.page-scroll {
+  flex: 1;
+  height: 0;
+  overflow: hidden;
+}
+
+.page {
+  padding: 20rpx 30rpx 80rpx;
+  padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
+}
+
+.feedback-intro {
+  padding: 18rpx 8rpx 28rpx;
+}
+
+.feedback-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #2C2923;
+}
+
+.feedback-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #8C8172;
+  line-height: 1.6;
+}
+
+.feedback-card {
+  padding: 24rpx;
+  border: 2rpx solid #EFE5D5;
+  border-radius: 26rpx;
+  background: #FFFCF6;
+}
+
+.feedback-input {
+  width: 100%;
+  min-height: 300rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #2C2923;
+}
+
+.feedback-placeholder {
+  color: #B8AD9C;
+}
+
+.feedback-meta {
+  margin-top: 14rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #F3EBDD;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.feedback-required,
+.feedback-count {
+  font-size: 20rpx;
+  color: #A29684;
+}
+
+.feedback-submit {
+  height: 92rpx;
+  margin-top: 28rpx;
+  border-radius: 26rpx;
+  background: #2C2923;
+  color: #FFF9EF;
+  font-size: 27rpx;
+  font-weight: 600;
+  line-height: 92rpx;
+  letter-spacing: 2rpx;
+}
+
+.feedback-submit::after {
+  border: none;
+}
+
+.feedback-submit-hover {
+  opacity: 0.86;
+}
+
+.feedback-submit[disabled],
+.feedback-submit.is-disabled {
+  background: #EADCC8;
+  color: #A29684;
+}
+
+.feedback-note {
+  padding: 26rpx 8rpx 0;
+  font-size: 19rpx;
+  color: #A29684;
+  line-height: 1.6;
+}
+
+.feedback-note text {
+  display: block;
+}
+
+/* 深色主题 */
+.page-scroll.theme-dark,
+.page.theme-dark {
+  background: #171614;
+}
+
+.theme-dark .feedback-title {
+  color: #F2EBDD;
+}
+
+.theme-dark .feedback-sub {
+  color: #A99C88;
+}
+
+.theme-dark .feedback-card {
+  background: #23211C;
+  border-color: #3A342B;
+}
+
+.theme-dark .feedback-input {
+  color: #F2EBDD;
+}
+
+.theme-dark .feedback-placeholder {
+  color: #7E7365;
+}
+
+.theme-dark .feedback-meta {
+  border-top-color: #352F26;
+}
+
+.theme-dark .feedback-required,
+.theme-dark .feedback-count,
+.theme-dark .feedback-note {
+  color: #A99C88;
+}
+
+.theme-dark .feedback-submit {
+  background: #F0B45E;
+  color: #171614;
+}
+
+.theme-dark .feedback-submit[disabled],
+.theme-dark .feedback-submit.is-disabled {
+  background: #302B23;
+  color: #7E7365;
+}

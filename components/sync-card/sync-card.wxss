@@ -82,3 +82,26 @@
   background: #F0E7D9;
   color: #A29684;
 }
+
+.sync-card.theme-dark {
+  background: #23211C;
+  border-color: #3A342B;
+}
+
+.sync-card.theme-dark .sync-title {
+  color: #F2EBDD;
+}
+
+.sync-card.theme-dark .sync-desc {
+  color: #A99C88;
+}
+
+.sync-card.theme-dark .sync-btn {
+  background: #F0B45E;
+  color: #171614;
+}
+
+.sync-card.theme-dark .sync-btn.is-disabled {
+  background: #302B23;
+  color: #7E7365;
+}

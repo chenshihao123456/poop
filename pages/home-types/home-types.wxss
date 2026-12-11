@@ -173,6 +173,14 @@ page {
   color: #8C6A37;
 }
 
+.order-delete {
+  flex: none;
+  margin-left: 6rpx;
+  padding: 6rpx 8rpx;
+  font-size: 19rpx;
+  color: #B05C45;
+}
+
 .add-type-btn {
   height: 84rpx;
   margin-top: 14rpx;
@@ -229,4 +237,63 @@ page {
   text-align: center;
   font-size: 20rpx;
   color: #B8AD9C;
+}
+
+/* 深色主题 */
+.page-scroll.theme-dark,
+.page.theme-dark {
+  background: #171614;
+}
+
+.theme-dark .tip-card,
+.theme-dark .order-row,
+.theme-dark .add-type-btn {
+  background: #23211C;
+  border-color: #3A342B;
+}
+
+.theme-dark .tip-title,
+.theme-dark .intro-title,
+.theme-dark .order-name {
+  color: #F2EBDD;
+}
+
+.theme-dark .tip-line,
+.theme-dark .intro-sub,
+.theme-dark .order-sub,
+.theme-dark .order-num,
+.theme-dark .order-handle,
+.theme-dark .page-foot {
+  color: #A99C88;
+}
+
+.theme-dark .order-row.is-dragging {
+  background: #2C2822;
+  border-color: #D8C8AF;
+}
+
+.theme-dark .order-row.is-target {
+  background: #2C2822;
+}
+
+.theme-dark .order-icon {
+  background: #2C2822;
+}
+
+.theme-dark .order-badge {
+  background: #3A2F1F;
+  color: #F0B45E;
+}
+
+.theme-dark .order-edit {
+  color: #E0A75E;
+}
+
+.theme-dark .order-delete {
+  color: #E09A82;
+}
+
+.theme-dark .save-btn {
+  background: #F0B45E;
+  color: #171614;
 }

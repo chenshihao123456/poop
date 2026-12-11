@@ -13,3 +13,226 @@ picker,
 textarea {
   box-sizing: border-box;
 }
+
+/* 深色主题 */
+.theme-dark {
+  background: #171614;
+  color: #F2EBDD;
+}
+
+.theme-dark,
+.theme-dark view,
+.theme-dark text,
+.theme-dark scroll-view,
+.theme-dark input,
+.theme-dark textarea {
+  color: #F2EBDD;
+}
+
+.theme-dark.page-scroll,
+.theme-dark.page,
+.theme-dark.page-scroll .page {
+  background: #171614 !important;
+}
+
+.theme-dark .quick-type,
+.theme-dark .calendar-filter,
+.theme-dark .calendar-card,
+.theme-dark .day-panel,
+.theme-dark .overview-card,
+.theme-dark .menu-group,
+.theme-dark .info-card,
+.theme-dark .form-card,
+.theme-dark .note-card,
+.theme-dark .photo-card,
+.theme-dark .photo-empty,
+.theme-dark .status-card,
+.theme-dark .type-chip,
+.theme-dark .order-row,
+.theme-dark .tip-card,
+.theme-dark .field-card,
+.theme-dark .type-lock,
+.theme-dark .intro-badge,
+.theme-dark .home-empty,
+.theme-dark .empty-state {
+  background: #23211C !important;
+  border-color: #3A342B !important;
+}
+
+.theme-dark .quick-type-icon,
+.theme-dark .type-chip-icon,
+.theme-dark .order-icon,
+.theme-dark .type-lock-icon,
+.theme-dark .photo-add-icon,
+.theme-dark .record-emoji {
+  background: #2C2822 !important;
+}
+
+.theme-dark .quick-type-name,
+.theme-dark .intro-title,
+.theme-dark .form-label,
+.theme-dark .field-input,
+.theme-dark .name-input,
+.theme-dark .icon-input,
+.theme-dark .status-input,
+.theme-dark .field-label-input,
+.theme-dark .extra-input,
+.theme-dark .options-input,
+.theme-dark .note-input,
+.theme-dark .section-title,
+.theme-dark .day-title,
+.theme-dark .cal-month,
+.theme-dark .order-name,
+.theme-dark .menu-label,
+.theme-dark .info-label,
+.theme-dark .record-summary,
+.theme-dark .record-type {
+  color: #F2EBDD !important;
+}
+
+.theme-dark .intro-sub,
+.theme-dark .section-sub,
+.theme-dark .section-hint,
+.theme-dark .section-link,
+.theme-dark .profile-sub,
+.theme-dark .overview-label,
+.theme-dark .menu-value,
+.theme-dark .menu-chevron,
+.theme-dark .info-value,
+.theme-dark .setting-hint,
+.theme-dark .form-hint,
+.theme-dark .field-placeholder,
+.theme-dark .filter-hint,
+.theme-dark .cal-year,
+.theme-dark .week-cell,
+.theme-dark .legend-text,
+.theme-dark .cal-summary,
+.theme-dark .day-sub,
+.theme-dark .empty-desc,
+.theme-dark .home-empty-desc,
+.theme-dark .photo-empty-sub,
+.theme-dark .photo-tip,
+.theme-dark .note-count,
+.theme-dark .privacy-tip,
+.theme-dark .page-foot,
+.theme-dark .order-sub,
+.theme-dark .order-num,
+.theme-dark .sync-desc,
+.theme-dark .record-note,
+.theme-dark .record-date,
+.theme-dark .record-time {
+  color: #A99C88 !important;
+}
+
+.theme-dark .quick-type.is-active {
+  background: #F0B45E !important;
+  border-color: #F0B45E !important;
+}
+
+.theme-dark .quick-type.is-active .quick-type-name {
+  color: #171614 !important;
+}
+
+.theme-dark .quick-type.is-active .quick-type-icon {
+  background: rgba(23, 22, 20, 0.1) !important;
+}
+
+.theme-dark .type-chip.is-active {
+  background: #F0B45E !important;
+  border-color: #F0B45E !important;
+}
+
+.theme-dark .type-chip.is-active .type-chip-name {
+  color: #171614 !important;
+}
+
+.theme-dark .status-card.is-active {
+  background: #F0B45E !important;
+  border-color: #F0B45E !important;
+}
+
+.theme-dark .status-card.is-active .status-name,
+.theme-dark .status-card.is-active .status-desc {
+  color: #171614 !important;
+}
+
+.theme-dark .section-link,
+.theme-dark .add-chip {
+  color: #F0B45E !important;
+}
+
+.theme-dark .section-link {
+  background: #2C2822 !important;
+}
+
+.theme-dark .avatar {
+  background: #2C2822 !important;
+}
+
+.theme-dark .name-input {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.theme-dark .name-save {
+  color: #171614 !important;
+}
+
+.theme-dark .primary-btn text,
+.theme-dark .profile-login text,
+.theme-dark .add-chip,
+.theme-dark .save-btn,
+.theme-dark .save-btn text {
+  color: #171614 !important;
+}
+
+.theme-dark .primary-btn,
+.theme-dark .save-btn {
+  background: #F0B45E !important;
+}
+
+.theme-dark .photo-action.is-danger,
+.theme-dark .delete-btn,
+.theme-dark .delete-btn text,
+.theme-dark .menu-row-danger,
+.theme-dark .menu-row-danger .menu-label,
+.theme-dark .field-remove {
+  color: #E09A82 !important;
+}
+
+.theme-dark .info-sep,
+.theme-dark .menu-sep,
+.theme-dark .form-divider,
+.theme-dark .section-divider {
+  background: #352F26 !important;
+}
+
+.theme-dark .nav-btn,
+.theme-dark .picker-pill,
+.theme-dark .theme-switch,
+.theme-dark .type-picker {
+  background: #2C2822 !important;
+  border-color: #3A342B !important;
+  color: #F2EBDD !important;
+}
+
+.theme-dark .nav-btn.is-disabled {
+  color: #6F6558 !important;
+}
+
+.theme-dark .day-cell.is-selected .day-num {
+  background: #F0B45E !important;
+  color: #171614 !important;
+}
+
+.theme-dark .record-item,
+.theme-dark .sync-card {
+  background: #23211C !important;
+  border-color: #3A342B !important;
+}
+
+.theme-dark .record-item-hover,
+.theme-dark .menu-row-hover,
+.theme-dark .info-row-hover,
+.theme-dark .photo-action-hover {
+  background: #2C2822 !important;
+}

@@ -3,6 +3,10 @@
   --height: 44px;
   --left: 16px;
 }
+
+.weui-navigation-bar.theme-dark {
+  --weui-FG-0: #F2EBDD;
+}
 .weui-navigation-bar .android {
   --height: 48px;
 }

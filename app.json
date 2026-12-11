@@ -6,7 +6,9 @@
     "pages/record/record",
     "pages/type/type",
     "pages/home-types/home-types",
-    "pages/settings/settings"
+    "pages/settings/settings",
+    "pages/feedback/feedback",
+    "pages/personal-info/personal-info"
   ],
   "window": {
     "navigationBarTextStyle": "black",

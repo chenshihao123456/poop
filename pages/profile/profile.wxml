@@ -4,10 +4,15 @@
   color="#2C2923"
   background="#F8F4EC"
 />
-<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
-  <view class="page">
-    <view class="profile-card">
-      <view class="avatar" bindtap="onChooseAvatar" aria-role="button" aria-label="设置头像">
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
+    <view
+      class="profile-card"
+      bindtap="onProfileCardTap"
+      aria-role="button"
+      aria-label="查看个人资料"
+    >
+      <view class="avatar">
         <image
           wx:if="{{displayAvatar || (auth.loggedIn && !profile.wechatAvatarSuppressed && auth.avatarUrl)}}"
           class="avatar-img"
@@ -18,242 +23,121 @@
         <text wx:else class="avatar-text">{{avatarText}}</text>
       </view>
       <view class="profile-main">
-        <view wx:if="{{!editingName}}" class="name-row">
+        <view class="name-row">
           <text class="nickname">{{profile.nickname}}</text>
-          <view
-            class="edit-name"
-            hover-class="edit-name-hover"
-            bindtap="onEditName"
-            aria-role="button"
-            aria-label="编辑昵称"
-          >编辑</view>
-        </view>
-
-        <view wx:else class="name-editor">
-          <input
-            class="name-input"
-            value="{{draftName}}"
-            maxlength="{{nameLimit}}"
-            focus="{{editingName}}"
-            confirm-type="done"
-            bindinput="onNameInput"
-            bindconfirm="onSaveName"
-          />
-          <view
-            class="name-save"
-            hover-class="name-save-hover"
-            bindtap="onSaveName"
-            aria-role="button"
-          >保存</view>
-          <view
-            class="name-cancel"
-            hover-class="name-cancel-hover"
-            bindtap="onCancelName"
-            aria-role="button"
-          >取消</view>
         </view>
 
         <text class="profile-sub">{{auth.loggedIn ? '微信已登录 · ' : ''}}{{profileSub}}</text>
+        <view
+          wx:if="{{!auth.loggedIn}}"
+          class="profile-login"
+          hover-class="profile-login-hover"
+          catchtap="onLogin"
+          aria-role="button"
+        >微信登录</view>
+      </view>
+      <text class="profile-arrow">›</text>
+    </view>
+
+    <view class="overview-card">
+      <view class="overview-item">
+        <text class="overview-number">{{stats.totalDays}}</text>
+        <text class="overview-label">累计天数</text>
+      </view>
+      <view class="overview-sep"></view>
+      <view class="overview-item">
+        <text class="overview-number">{{stats.totalCount}}</text>
+        <text class="overview-label">累计记录</text>
+      </view>
+      <view class="overview-sep"></view>
+      <view class="overview-item">
+        <text class="overview-number">{{stats.streak}}</text>
+        <text class="overview-label">连续天数</text>
       </view>
     </view>
 
-    <view wx:if="{{!auth.loggedIn}}" class="login-banner">
-      <view class="login-copy">
-        <text class="login-title">微信授权登录</text>
-        <text class="login-sub">登录后展示微信头像昵称，云端记录归属于你</text>
-      </view>
+    <view class="menu-group">
       <view
-        class="login-btn"
-        hover-class="login-btn-hover"
-        bindtap="onLogin"
-        aria-role="button"
-        aria-label="微信授权登录"
-      >微信登录</view>
-    </view>
-
-    <view wx:if="{{auth.loggedIn && !displayAvatar && !auth.avatarUrl}}" class="avatar-missing-tip">
-      微信头像未获取到，可点击头像从相册设置
-    </view>
-
-    <view class="section-title">个人资料</view>
-    <view class="info-card">
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onChooseAvatar"
-        aria-role="button"
-        aria-label="设置头像"
-      >
-        <text class="info-label">头像</text>
-        <view class="avatar-editor">
-          <image
-            wx:if="{{displayAvatar || (auth.loggedIn && !profile.wechatAvatarSuppressed && auth.avatarUrl)}}"
-            class="profile-avatar-thumb"
-            src="{{displayAvatar || (auth.loggedIn && !profile.wechatAvatarSuppressed ? auth.avatarUrl : '')}}"
-            mode="aspectFill"
-            binderror="onAvatarError"
-          />
-          <text wx:else class="profile-avatar-text">{{avatarText}}</text>
-          <view class="avatar-actions">
-            <text
-              class="avatar-action"
-              catchtap="onChooseAvatar"
-            >{{avatarLoading ? '处理中…' : '更换'}}</text>
-            <text
-              wx:if="{{displayAvatar || (auth.loggedIn && !profile.wechatAvatarSuppressed && auth.avatarUrl)}}"
-              class="avatar-action is-danger"
-              catchtap="onDeleteAvatar"
-            >删除</text>
-          </view>
-        </view>
-      </view>
-      <view class="info-sep"></view>
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onEditPhone"
-        aria-role="button"
-        aria-label="设置手机号"
-      >
-        <text class="info-label">手机号</text>
-        <text class="info-value">{{phoneText || '未设置'}} ›</text>
-      </view>
-      <view class="info-sep"></view>
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onEditAge"
-        aria-role="button"
-        aria-label="设置年龄"
-      >
-        <text class="info-label">年龄</text>
-        <text class="info-value">{{ageText || '未设置'}} ›</text>
-      </view>
-    </view>
-    <view class="profile-privacy-tip">头像、手机号和年龄仅保存在本机</view>
-
-    <view class="section-title">首页展示</view>
-    <view class="info-card">
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
+        class="menu-row"
+        hover-class="menu-row-hover"
         bindtap="onConfigureHomeTypes"
         aria-role="button"
       >
-        <text class="info-label">首页三项</text>
-        <text class="info-value home-type-value">{{homeTypeText}} ›</text>
+        <view class="menu-left">
+          <text class="menu-icon">🧩</text>
+          <text class="menu-label">首页展示</text>
+        </view>
+        <text class="menu-value">{{homeTypeText}} ›</text>
       </view>
-      <view class="info-sep"></view>
+      <view class="menu-sep"></view>
       <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onAddType"
-        aria-role="button"
-      >
-        <text class="info-label">＋ 新增自定义类型</text>
-        <text class="info-value">创建 ›</text>
-      </view>
-    </view>
-
-    <view class="section-title">我的统计</view>
-    <view class="stat-grid">
-      <view class="stat-card">
-        <text class="stat-number">{{stats.totalDays}}</text>
-        <text class="stat-label">累计打卡</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-number">{{stats.totalCount}}</text>
-        <text class="stat-label">累计记录</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-number">{{stats.streak}}</text>
-        <text class="stat-label">连续天数</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-number">{{stats.monthCount}}</text>
-        <text class="stat-label">本月次数</text>
-      </view>
-    </view>
-
-    <view class="section-title">数据</view>
-    <view class="info-card">
-      <view class="info-row">
-        <text class="info-label">本地记录</text>
-        <text class="info-value">{{stats.totalCount}} 条</text>
-      </view>
-      <view class="info-sep"></view>
-      <view class="info-row">
-        <text class="info-label">本地照片</text>
-        <text class="info-value">{{stats.photoCount}} 张</text>
-      </view>
-      <view class="info-sep"></view>
-      <view class="info-row">
-        <text class="info-label">云端照片</text>
-        <text class="info-value">{{stats.photoBackedCount}} 张</text>
-      </view>
-      <view class="info-sep"></view>
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onGoCalendar"
-        aria-role="button"
-      >
-        <text class="info-label">打卡日历</text>
-        <text class="info-value">查看 ›</text>
-      </view>
-    </view>
-
-    <view class="section-title">设置</view>
-    <view class="info-card">
-      <view
-        class="info-row"
-        hover-class="info-row-hover"
+        class="menu-row"
+        hover-class="menu-row-hover"
         bindtap="onGoSettings"
         aria-role="button"
       >
-        <text class="info-label">设置</text>
-        <text class="info-value">云端备份 ›</text>
+        <view class="menu-left">
+          <text class="menu-icon">⚙️</text>
+          <text class="menu-label">设置</text>
+        </view>
+        <text class="menu-value">云端备份</text>
+        <text class="menu-chevron">›</text>
       </view>
-    </view>
-
-    <view wx:if="{{auth.loggedIn}}" class="section-title">账号</view>
-    <view wx:if="{{auth.loggedIn}}" class="info-card">
-      <view class="info-row">
-        <text class="info-label">微信账号</text>
-        <text class="info-value">已登录</text>
-      </view>
-      <view class="info-sep"></view>
+      <view class="menu-sep"></view>
       <view
-        class="info-row"
-        hover-class="info-row-hover"
-        bindtap="onLogout"
+        class="menu-row"
+        hover-class="menu-row-hover"
+        bindtap="onGoFeedback"
         aria-role="button"
       >
-        <text class="info-label">退出登录</text>
-        <text class="info-value">›</text>
+        <view class="menu-left">
+          <text class="menu-icon">💬</text>
+          <text class="menu-label">意见与建议</text>
+        </view>
+        <text class="menu-value">文字反馈</text>
+        <text class="menu-chevron">›</text>
       </view>
     </view>
 
-    <view class="section-title">关于</view>
-    <view class="info-card">
+    <view class="menu-group">
       <view
-        class="info-row"
-        hover-class="info-row-hover"
+        class="menu-row"
+        hover-class="menu-row-hover"
         bindtap="onShowDataInfo"
         aria-role="button"
       >
-        <text class="info-label">数据说明</text>
-        <text class="info-value">查看 ›</text>
+        <view class="menu-left">
+          <text class="menu-icon">📄</text>
+          <text class="menu-label">数据说明</text>
+        </view>
+        <text class="menu-chevron">›</text>
       </view>
-      <view class="info-sep"></view>
+      <view class="menu-sep"></view>
       <view
-        class="info-row"
-        hover-class="info-row-hover"
+        class="menu-row"
+        hover-class="menu-row-hover"
         bindtap="onShowAbout"
         aria-role="button"
       >
-        <text class="info-label">版本</text>
-        <text class="info-value">v1.0.22</text>
+        <view class="menu-left">
+          <text class="menu-icon">ℹ️</text>
+          <text class="menu-label">版本</text>
+        </view>
+        <text class="menu-value">v1.0.64</text>
+      </view>
+    </view>
+
+    <view wx:if="{{auth.loggedIn}}" class="menu-group">
+      <view
+        class="menu-row menu-row-danger"
+        hover-class="menu-row-hover"
+        bindtap="onLogout"
+        aria-role="button"
+      >
+        <view class="menu-left">
+          <text class="menu-icon">↩️</text>
+          <text class="menu-label">退出微信登录</text>
+        </view>
       </view>
     </view>
 

@@ -1,5 +1,6 @@
 const {
   normalizeStatuses,
+  getAllTypes,
 } = require('./checkin-types')
 
 const STORAGE_KEY = 'checkin.types.v2'
@@ -127,6 +128,14 @@ function saveCustomType(input) {
     syncedAt: 0,
   }))
   if (!type) {
+    return null
+  }
+  const duplicateName = getAllTypes(types).some((item) => (
+    item
+    && item.id !== (existing ? existing.id : '')
+    && String(item.name || '').trim().toLowerCase() === type.name.toLowerCase()
+  ))
+  if (duplicateName) {
     return null
   }
   if (existingIndex >= 0) {

@@ -1,13 +1,18 @@
 const {
   getCustomTypeById,
   saveCustomType,
-  deleteCustomType,
+  loadCustomTypes,
   TYPE_NAME_LIMIT,
 } = require('../../utils/type-store')
 const {
+  deleteCustomTypeWithRecords,
+} = require('../../utils/custom-type-cleanup')
+const {
   normalizeStatuses,
+  getAllTypes,
 } = require('../../utils/checkin-types')
 const cloudTypes = require('../../utils/cloud-types')
+const theme = require('../../utils/theme')
 
 const COLOR_OPTIONS = [
   '#D08B43',
@@ -22,6 +27,7 @@ const COLOR_OPTIONS = [
 
 Page({
   data: {
+    theme: theme.getTheme(),
     isEdit: false,
     typeId: '',
     pageTitle: '新增类型',
@@ -34,7 +40,20 @@ Page({
     saving: false,
   },
 
+  onShow() {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
+  },
+
   onLoad(options) {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
     const typeId = options && options.id ? options.id : ''
     if (!typeId) {
       return
@@ -92,15 +111,20 @@ Page({
     }
     wx.showModal({
       title: '删除类型',
-      content: '删除后不能再新增这个类型，但历史记录会保留。确定删除吗？',
+      content: '删除后该类型的历史记录和照片也会删除，且不可恢复。确定删除吗？',
       confirmText: '删除',
       confirmColor: '#B05C45',
       success: (res) => {
         if (!res.confirm) {
           return
         }
-        deleteCustomType(this.data.typeId)
-        cloudTypes.syncTypes(true).catch(() => {})
+        if (!deleteCustomTypeWithRecords(this.data.typeId)) {
+          wx.showToast({
+            title: '删除失败，请重试',
+            icon: 'none',
+          })
+          return
+        }
         wx.showToast({
           title: '已删除',
           icon: 'success',
@@ -131,6 +155,20 @@ Page({
     if (statuses.some((status) => !status.label)) {
       wx.showToast({
         title: '状态名称不能为空',
+        icon: 'none',
+      })
+      return
+    }
+
+    const editingId = this.data.isEdit ? this.data.typeId : ''
+    const duplicateName = getAllTypes(loadCustomTypes()).some((type) => (
+      type
+      && type.id !== editingId
+      && String(type.name || '').trim().toLowerCase() === name.toLowerCase()
+    ))
+    if (duplicateName) {
+      wx.showToast({
+        title: '类型名称已存在',
         icon: 'none',
       })
       return

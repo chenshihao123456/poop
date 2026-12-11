@@ -9,11 +9,13 @@ const {
   saveProfile,
   getAvatarText,
   maskPhone,
-  NICKNAME_LIMIT,
 } = require('../../utils/profile')
 const auth = require('../../utils/auth')
-const cloudTypes = require('../../utils/cloud-types')
+const cloudSync = require('../../utils/cloud-sync')
+const cloudRecords = require('../../utils/cloud-records')
+const cloudPhoto = require('../../utils/cloud-photo')
 const { getHomeTypes } = require('../../utils/home-types')
+const theme = require('../../utils/theme')
 const {
   choosePhoto,
   persistPhoto,
@@ -48,6 +50,7 @@ function isRemoteAvatarPath(path) {
 
 Page({
   data: {
+    theme: theme.getTheme(),
     profile: {
       nickname: '记录者',
       avatarPath: '',
@@ -63,9 +66,6 @@ Page({
     avatarLoading: false,
     profileSub: '记录运动、心情和每一天',
     homeTypeText: '',
-    editingName: false,
-    draftName: '',
-    nameLimit: NICKNAME_LIMIT,
     auth: {
       loggedIn: false,
       nickname: '',
@@ -82,13 +82,21 @@ Page({
   },
 
   onShow() {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
     this.loadProfileData()
     this.loadAuth()
     this.refreshStats()
     this.refreshTypes()
-    cloudTypes.syncTypes()
-      .then(() => {
-        this.refreshTypes()
+    cloudRecords.syncAll()
+      .then((result) => {
+        if (result && result.enabled) {
+          this.refreshStats()
+          this.refreshTypes()
+        }
       })
       .catch(() => {})
   },
@@ -188,6 +196,7 @@ Page({
       }
       return earliest
     }, '')
+    const profile = loadProfile()
 
     this.setData({
       stats: {
@@ -198,90 +207,10 @@ Page({
         photoCount,
         photoBackedCount,
       },
-      profileSub: startDate
-        ? `从 ${formatStartDate(startDate)} 开始记录`
-        : '记录运动、心情和每一天',
-    })
-  },
-
-  onEditName() {
-    this.setData({
-      editingName: true,
-      draftName: this.data.profile.nickname,
-    })
-  },
-
-  onNameInput(event) {
-    this.setData({
-      draftName: event.detail.value,
-    })
-  },
-
-  onSaveName() {
-    const nickname = (this.data.draftName || '').trim()
-    if (!nickname) {
-      wx.showToast({
-        title: '昵称不能为空',
-        icon: 'none',
-      })
-      return
-    }
-
-    if (this.data.auth.loggedIn) {
-      if (this.savingName) {
-        return
-      }
-      this.savingName = true
-      wx.showLoading({
-        title: '保存中',
-        mask: true,
-      })
-      auth.updateNickname(nickname)
-        .then((session) => {
-          this.savingName = false
-          wx.hideLoading()
-          const profile = saveProfile({ nickname: session.nickname }) || Object.assign(loadProfile(), {
-            nickname: session.nickname,
-          })
-          this.setData({
-            profile,
-            avatarText: getAvatarText(session.nickname),
-            auth: Object.assign({}, this.data.auth, {
-              nickname: session.nickname,
-            }),
-            editingName: false,
-            draftName: session.nickname,
-          })
-          wx.showToast({
-            title: '昵称已更新',
-            icon: 'none',
-          })
-        })
-        .catch((error) => {
-          this.savingName = false
-          wx.hideLoading()
-          wx.showModal({
-            title: '保存失败',
-            content: auth.describeError(error),
-            showCancel: false,
-          })
-        })
-      return
-    }
-
-    const profile = saveProfile({ nickname })
-    if (!profile) {
-      return
-    }
-    this.setData({
-      profile,
-      avatarText: getAvatarText(profile.nickname),
-      editingName: false,
-      draftName: profile.nickname,
-    })
-    wx.showToast({
-      title: '昵称已更新',
-      icon: 'none',
+      profileSub: profile.signature
+        || (startDate
+          ? `从 ${formatStartDate(startDate)} 开始记录`
+          : '记录运动、心情和每一天'),
     })
   },
 
@@ -323,13 +252,48 @@ Page({
             nickname: session.nickname,
             avatarUrl: session.avatarUrl,
           },
-          editingName: false,
-          draftName: session.nickname,
         })
         wx.showToast({
           title: '登录成功',
           icon: 'success',
         })
+        cloudRecords.syncAll()
+          .then((result) => {
+            if (result && result.enabled) {
+              this.refreshStats()
+              this.refreshTypes()
+              return
+            }
+            const cloudState = cloudSync.getState()
+            if (cloudState.configured && !cloudState.consent) {
+              wx.showModal({
+                title: '开启云端同步',
+                content: '登录后可在设备间双向同步打卡记录和类型，是否开启？',
+                confirmText: '开启',
+                success: (res) => {
+                  if (!res.confirm) {
+                    return
+                  }
+                  cloudSync.grantConsent()
+                  cloudPhoto.scheduleBackup(0)
+                  cloudRecords.syncAll()
+                    .then((nextResult) => {
+                      if (nextResult && nextResult.enabled) {
+                        this.refreshStats()
+                        this.refreshTypes()
+                      }
+                    })
+                    .catch(() => {})
+                },
+              })
+              return
+            }
+            wx.showToast({
+              title: '可在设置中开启云端同步',
+              icon: 'none',
+            })
+          })
+          .catch(() => {})
       })
       .catch((error) => {
         this.loggingIn = false
@@ -376,8 +340,6 @@ Page({
           displayAvatar: profile.avatarPath || '',
           phoneText: profile.phone ? maskPhone(profile.phone) : '',
           ageText: formatAge(profile.age),
-          editingName: false,
-          draftName: profile.nickname,
         })
         wx.showToast({
           title: '已退出登录',
@@ -567,22 +529,25 @@ Page({
     })
   },
 
-  onCancelName() {
-    this.setData({
-      editingName: false,
-      draftName: this.data.profile.nickname,
-    })
-  },
-
-  onGoCalendar() {
-    wx.switchTab({
-      url: '/pages/calendar/calendar',
-    })
-  },
-
   onGoSettings() {
     wx.navigateTo({
       url: '/pages/settings/settings',
+    })
+  },
+
+  onGoPersonalInfo() {
+    wx.navigateTo({
+      url: '/pages/personal-info/personal-info',
+    })
+  },
+
+  onProfileCardTap() {
+    this.onGoPersonalInfo()
+  },
+
+  onGoFeedback() {
+    wx.navigateTo({
+      url: '/pages/feedback/feedback',
     })
   },
 
@@ -610,7 +575,7 @@ Page({
   onShowAbout() {
     wx.showModal({
       title: '每日打卡',
-      content: '版本 1.0.22\n记录运动、心情、饮食，也记录认真生活的每一天。',
+      content: '版本 1.0.64\n记录运动、心情、饮食，也记录认真生活的每一天。',
       showCancel: false,
       confirmText: '好的',
     })

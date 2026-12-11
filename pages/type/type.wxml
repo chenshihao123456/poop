@@ -4,8 +4,8 @@
   color="#2C2923"
   background="#F8F4EC"
 />
-<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
-  <view class="page">
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
     <view class="intro">
       <view class="intro-badge">
         <text class="intro-badge-text">{{icon || '📌'}}</text>

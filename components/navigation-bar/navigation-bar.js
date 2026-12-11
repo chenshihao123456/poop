@@ -1,3 +1,5 @@
+const theme = require('../../utils/theme')
+
 Component({
   options: {
     multipleSlots: true // 在组件定义时的选项中启用多slot支持
@@ -55,10 +57,28 @@ Component({
    * 组件的初始数据
    */
   data: {
-    displayStyle: ''
+    displayStyle: '',
+    theme: 'light',
+    themeBackground: '#F8F4EC',
+    themeColor: '#2C2923',
   },
   lifetimes: {
     attached() {
+      const currentTheme = theme.getTheme()
+      const chrome = theme.getChrome(currentTheme)
+      this.setData({
+        theme: currentTheme,
+        themeBackground: chrome.background,
+        themeColor: chrome.color,
+      })
+      this.unsubscribeTheme = theme.subscribe((nextTheme) => {
+        const nextChrome = theme.getChrome(nextTheme)
+        this.setData({
+          theme: nextTheme,
+          themeBackground: nextChrome.background,
+          themeColor: nextChrome.color,
+        })
+      })
       const rect = wx.getMenuButtonBoundingClientRect()
       const platform = (wx.getDeviceInfo() || wx.getSystemInfoSync()).platform
       const isAndroid = platform === 'android'
@@ -70,6 +90,12 @@ Component({
         leftWidth: `width: ${windowWidth - rect.left}px`,
         safeAreaTop: isDevtools || isAndroid ? `height: calc(var(--height) + ${top}px); padding-top: ${top}px` : ``
       })
+    },
+    detached() {
+      if (this.unsubscribeTheme) {
+        this.unsubscribeTheme()
+        this.unsubscribeTheme = null
+      }
     },
   },
   /**

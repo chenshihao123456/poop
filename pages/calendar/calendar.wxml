@@ -4,22 +4,15 @@
   color="#2C2923"
   background="#F8F4EC"
 />
-<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
-  <view class="page">
-    <view
-      class="calendar-filter"
-      hover-class="calendar-filter-hover"
-      bindtap="onGoSettings"
-      aria-role="button"
-      aria-label="日历类型显示设置"
-    >
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
+    <view class="calendar-filter">
       <view
         class="filter-dot"
         style="background: {{showAllTypes ? '#B8AD9C' : filterColor}}"
       ></view>
       <text wx:if="{{!showAllTypes}}" class="filter-icon">{{filterIcon}}</text>
-      <text class="filter-text">{{showAllTypes ? '显示全部类型' : '仅显示：' + filterName}}</text>
-      <text class="filter-hint">设置 ›</text>
+      <text class="filter-text">{{showAllTypes ? '显示全部类型' : '当前已选：' + filterName}}</text>
     </view>
 
     <view class="calendar-card">
@@ -92,6 +85,21 @@
       </view>
     </view>
 
+    <view
+      class="photo-entry"
+      hover-class="photo-entry-hover"
+      bindtap="onOpenPhotoGallery"
+      aria-role="button"
+      aria-label="查看同类型照片"
+    >
+      <view class="photo-entry-icon">🖼️</view>
+      <view class="photo-entry-main">
+        <text class="photo-entry-title">{{photoEntryTitle}}</text>
+        <text class="photo-entry-sub">{{photoEntryCount ? photoEntryCount + ' 张 · 上下滑动查看缩略图' : '暂无照片'}}</text>
+      </view>
+      <text class="photo-entry-arrow">›</text>
+    </view>
+
     <view class="day-panel">
       <view class="day-head">
         <view class="day-title-wrap">
@@ -112,7 +120,10 @@
           wx:for="{{selectedRecords}}"
           wx:key="id"
           record="{{item}}"
+          theme="{{theme}}"
+          preview-records="{{previewRecords}}"
           bind:edit="onEditRecord"
+          bind:delete="onDeleteRecord"
         />
       </view>
 
@@ -132,3 +143,55 @@
     <view class="page-foot">点击日期查看记录 · 本地优先，可备份到云端</view>
   </view>
 </scroll-view>
+
+<view
+  wx:if="{{photoGalleryVisible}}"
+  class="photo-gallery-mask theme-{{theme}}"
+  bindtap="closePhotoGallery"
+>
+  <view class="photo-gallery-sheet" catchtap="noop">
+    <view class="photo-gallery-head">
+      <view class="photo-gallery-heading">
+        <text class="photo-gallery-title">{{photoGalleryTitle}}</text>
+        <text class="photo-gallery-count">共 {{photoGalleryCount}} 张</text>
+      </view>
+      <text class="photo-gallery-close" bindtap="closePhotoGallery">关闭</text>
+    </view>
+
+    <view class="photo-gallery-tip">
+      <text>点击缩略图打开当前照片</text>
+      <text>左右滑动查看大图</text>
+    </view>
+
+    <scroll-view
+      class="photo-gallery-scroll"
+      scroll-y
+      type="list"
+      show-scrollbar="{{false}}"
+    >
+      <view class="photo-gallery-grid">
+        <view
+          wx:for="{{photoGalleryItems}}"
+          wx:key="id"
+          class="photo-gallery-thumb"
+          data-index="{{index}}"
+          bindtap="onOpenGalleryPhoto"
+          aria-role="button"
+          aria-label="查看第{{index + 1}}张照片"
+        >
+          <image
+            class="photo-gallery-image"
+            src="{{item.thumb}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            binderror="onGalleryThumbError"
+          />
+          <view class="photo-gallery-meta">
+            <text>{{item.dateLabel}}</text>
+            <text>{{item.time}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

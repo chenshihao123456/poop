@@ -122,7 +122,6 @@ function grantConsent() {
   writeStorage(CONSENT_KEY, true)
   state.consent = true
   notify()
-  scheduleSync(0)
   return getSnapshot()
 }
 
@@ -267,6 +266,8 @@ function toCloudPayload(record) {
     date: record.date,
     time: record.time,
     status: record.status,
+    value: record.value || 0,
+    valueUnit: record.valueUnit || '',
     note: record.note,
     photoStatus: record.photoStatus,
     photoFileId: record.photoFileId,

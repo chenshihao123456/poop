@@ -16,7 +16,11 @@ function getTypeById(typeId, includeDeleted) {
   const customTypes = includeDeleted
     ? typeStore.loadAllCustomTypes()
     : typeStore.loadCustomTypes()
-  return checkinTypes.getTypeById(typeId, customTypes, includeDeleted === true)
+  return checkinTypes.getTypeById(
+    typeId,
+    customTypes,
+    includeDeleted === true,
+  )
 }
 
 function normalizeStatus(type, status) {
@@ -99,9 +103,23 @@ function getRecordsByDate(date) {
     .sort((a, b) => a.time.localeCompare(b.time))
 }
 
+function formatMetricValue(value) {
+  const number = Number(value)
+  if (!Number.isFinite(number) || number <= 0) {
+    return ''
+  }
+  return Number.isInteger(number)
+    ? String(number)
+    : number.toFixed(1).replace(/\.0$/, '')
+}
+
 function getRecordSummary(record) {
   if (!record) {
     return ''
+  }
+  if (record.value > 0) {
+    const valueText = formatMetricValue(record.value)
+    return record.valueUnit ? `${valueText} ${record.valueUnit}` : valueText
   }
   const type = getTypeById(record.typeId, true)
   return checkinTypes.getStatusMeta(type, record.status).label
@@ -121,6 +139,7 @@ module.exports = {
   getTypeById,
   getStatusOptions,
   getRecordSummary,
+  formatMetricValue,
   loadRecords,
   addRecord,
   updateRecord,

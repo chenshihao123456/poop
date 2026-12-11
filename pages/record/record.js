@@ -8,7 +8,10 @@ const {
   getRecord,
   updateRecord,
   removeRecord,
+  loadRecords,
 } = require('../../utils/records')
+const { loadProfile } = require('../../utils/profile')
+const { getAutoStatus } = require('../../utils/health-status')
 const {
   formatDate,
   formatTime,
@@ -20,9 +23,12 @@ const {
   persistPhoto,
   removePhoto,
 } = require('../../utils/photo')
+const cloudPhoto = require('../../utils/cloud-photo')
+const theme = require('../../utils/theme')
 
 Page({
   data: {
+    theme: theme.getTheme(),
     isEdit: false,
     recordId: '',
     pageTitle: '记录打卡',
@@ -34,8 +40,16 @@ Page({
     time: '',
     status: 'normal',
     statusOptions: [],
+    metric: null,
+    valueInput: '',
+    autoStatusTip: '',
+    statusAuto: false,
     note: '',
     photo: '',
+    photoFileId: '',
+    photoSrc: '',
+    photoTip: '',
+    photoRemoved: false,
     photoIsTemp: false,
     photoLoading: false,
     maxNote: NOTE_LIMIT,
@@ -79,7 +93,9 @@ Page({
         statuses: [],
       }
       const statusOptions = getStatusOptions(record.typeId)
-      this.originalPhoto = record.photo || ''
+      const photo = record.photo || ''
+      const photoFileId = record.photoFileId || ''
+      this.originalPhoto = photo
       this.setData({
         isEdit: true,
         recordId,
@@ -92,13 +108,25 @@ Page({
         time: record.time,
         status: record.status,
         statusOptions,
+        metric: type.metric || null,
+        valueInput: record.value ? String(record.value) : '',
+        autoStatusTip: type.metric ? '修改数值后会重新判断状态' : '',
+        statusAuto: false,
         note: record.note,
-        photo: record.photo || '',
+        photo,
+        photoFileId,
+        photoSrc: photo || photoFileId,
+        photoTip: photoFileId && !photo ? '云端照片' : (photo ? '照片已添加' : ''),
+        photoRemoved: false,
         photoIsTemp: false,
         types,
         selectedTypeId: type.id,
         selectedType: type,
         typeLocked: true,
+      }, () => {
+        if (type.metric && record.value) {
+          this.applyAutoMetricStatus(record.value, record.date)
+        }
       })
       return
     }
@@ -125,7 +153,15 @@ Page({
       time: formatTime(new Date()),
       status: 'normal',
       statusOptions: getStatusOptions(type.id),
+      metric: type.metric || null,
+      valueInput: '',
+      autoStatusTip: type.metric ? '填写数值后自动判断状态' : '',
+      statusAuto: false,
       photo: pendingPhoto,
+      photoSrc: pendingPhoto,
+      photoTip: pendingPhoto ? '照片已添加' : '',
+      photoFileId: '',
+      photoRemoved: false,
       photoIsTemp: Boolean(pendingPhoto),
       types,
       selectedTypeId: type.id,
@@ -133,11 +169,16 @@ Page({
       typeLocked: false,
       pageTitle: `记录${type.name}`,
       introTitle: `记下${type.name}`,
-      introSub: '选一个状态就好',
+      introSub: type.metric ? '填写数值并选一个状态' : '选一个状态就好',
     })
   },
 
   onShow() {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
     const today = formatDate(new Date())
     if (this.data.today && today !== this.data.today) {
       this.setData({
@@ -163,8 +204,13 @@ Page({
       selectedType: type,
       status: 'normal',
       statusOptions: getStatusOptions(type.id),
+      metric: type.metric || null,
+      valueInput: '',
+      autoStatusTip: type.metric ? '填写数值后自动判断状态' : '',
+      statusAuto: false,
       pageTitle: `记录${type.name}`,
       introTitle: `记下${type.name}`,
+      introSub: type.metric ? '填写数值并选一个状态' : '选一个状态就好',
     })
   },
 
@@ -173,7 +219,11 @@ Page({
     if (!status) {
       return
     }
-    this.setData({ status })
+    this.setData({
+      status,
+      statusAuto: false,
+      autoStatusTip: this.data.metric ? '已手动选择状态' : '',
+    })
   },
 
   onDateChange(event) {
@@ -182,6 +232,7 @@ Page({
       date,
       dateLabel: formatDateLabel(date, this.data.today),
     })
+    this.applyAutoMetricStatus(this.data.valueInput, date)
   },
 
   onTimeChange(event) {
@@ -196,6 +247,51 @@ Page({
     })
   },
 
+  onValueInput(event) {
+    let value = String(event.detail.value || '').replace(/[^\d.]/g, '')
+    const dotIndex = value.indexOf('.')
+    if (dotIndex > -1) {
+      const integerPart = value.slice(0, dotIndex)
+      const decimalPart = value.slice(dotIndex + 1).replace(/\./g, '').slice(0, 1)
+      value = `${integerPart}.${decimalPart}`
+    }
+    this.setData({ valueInput: value })
+    this.applyAutoMetricStatus(value)
+  },
+
+  applyAutoMetricStatus(value, date) {
+    if (!this.data.metric) {
+      return
+    }
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue) || numericValue <= 0) {
+      this.setData({
+        autoStatusTip: '填写数值后自动判断状态',
+        statusAuto: false,
+      })
+      return
+    }
+    const result = getAutoStatus({
+      typeId: this.data.selectedTypeId,
+      value: numericValue,
+      date: date || this.data.date,
+      profile: loadProfile(),
+      records: loadRecords(),
+    })
+    if (result.status) {
+      this.setData({
+        status: result.status,
+        statusAuto: true,
+        autoStatusTip: result.tip,
+      })
+      return
+    }
+    this.setData({
+      statusAuto: false,
+      autoStatusTip: result.tip || '请手动选择状态',
+    })
+  },
+
   onChoosePhoto() {
     if (this.data.saving || this.data.photoLoading) {
       return
@@ -205,6 +301,10 @@ Page({
       .then((tempFilePath) => {
         this.setData({
           photo: tempFilePath,
+          photoSrc: tempFilePath,
+          photoFileId: '',
+          photoTip: '照片已添加',
+          photoRemoved: false,
           photoIsTemp: true,
           photoLoading: false,
         })
@@ -228,19 +328,29 @@ Page({
     }
     this.setData({
       photo: '',
+      photoSrc: '',
+      photoFileId: '',
+      photoTip: '',
+      photoRemoved: true,
       photoIsTemp: false,
     })
   },
 
   onPreviewPhoto() {
     const photo = this.data.photo
-    if (!photo) {
+    if (photo) {
+      wx.previewImage({
+        urls: [photo],
+        current: photo,
+      })
       return
     }
-    wx.previewImage({
-      urls: [photo],
-      current: photo,
-    })
+    if (this.data.photoFileId) {
+      cloudPhoto.previewRecord({
+        photo: '',
+        photoFileId: this.data.photoFileId,
+      })
+    }
   },
 
   onSave() {
@@ -282,6 +392,26 @@ Page({
       })
       return
     }
+    if (this.data.metric) {
+      const rawValue = String(this.data.valueInput || '').trim()
+      const numericValue = Number(rawValue)
+      if (!rawValue) {
+        wx.showToast({
+          title: `请填写${this.data.metric.label}数值`,
+          icon: 'none',
+        })
+        return
+      }
+      if (!Number.isFinite(numericValue)
+        || numericValue < this.data.metric.min
+        || numericValue > this.data.metric.max) {
+        wx.showToast({
+          title: `请输入有效的${this.data.metric.label}`,
+          icon: 'none',
+        })
+        return
+      }
+    }
 
     this.setData({ saving: true })
 
@@ -309,13 +439,19 @@ Page({
   },
 
   commitSave(photoPath, photoWasSaved) {
+    const metricValue = this.data.metric
+      ? Math.round(Number(this.data.valueInput) * 10) / 10
+      : 0
     const payload = {
       date: this.data.date,
       time: this.data.time,
       typeId: this.data.selectedTypeId,
       status: this.data.status,
+      value: metricValue,
+      valueUnit: this.data.metric ? this.data.metric.unit : '',
       note: (this.data.note || '').trim(),
       photo: photoPath || '',
+      photoRemoved: this.data.photoRemoved === true,
     }
 
     const saved = this.data.isEdit

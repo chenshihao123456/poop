@@ -61,6 +61,27 @@ function getTempFileURL(fileID) {
   })
 }
 
+function getTempFileURLs(fileIDs) {
+  if (!Array.isArray(fileIDs) || !fileIDs.length) {
+    return Promise.resolve([])
+  }
+  return new Promise((resolve, reject) => {
+    wx.cloud.getTempFileURL({
+      fileList: fileIDs,
+      success: (res) => {
+        const map = {}
+        ;((res && res.fileList) || []).forEach((file) => {
+          if (file && file.fileID && file.tempFileURL) {
+            map[file.fileID] = file.tempFileURL
+          }
+        })
+        resolve(fileIDs.map((fileID) => map[fileID] || ''))
+      },
+      fail: reject,
+    })
+  })
+}
+
 function previewCloudPhoto(fileID) {
   if (!fileID) {
     return
@@ -99,6 +120,98 @@ function previewRecord(record) {
   if (record.photoFileId) {
     previewCloudPhoto(record.photoFileId)
   }
+}
+
+function previewRecordList(records, currentRecord) {
+  const list = (Array.isArray(records) ? records : [])
+    .filter((record) => record && (record.photo || record.photoFileId))
+  if (!list.length) {
+    previewRecord(currentRecord)
+    return
+  }
+
+  Promise.all(list.map((record) => {
+    if (!record.photo) {
+      return Promise.resolve({
+        record,
+        localUrl: '',
+        cloudFileId: record.photoFileId || '',
+      })
+    }
+    return isLocalPhotoAvailable(record.photo)
+      .then((available) => ({
+        record,
+        localUrl: available ? record.photo : '',
+        cloudFileId: record.photoFileId || '',
+      }))
+  }))
+    .then((items) => {
+      const cloudFileIds = items
+        .filter((item) => !item.localUrl && item.cloudFileId)
+        .map((item) => item.cloudFileId)
+      return getTempFileURLs(cloudFileIds)
+        .catch(() => [])
+        .then((cloudUrls) => {
+          let cloudIndex = 0
+          const entries = []
+          items.forEach((item) => {
+            let url = item.localUrl
+            if (!url && item.cloudFileId) {
+              url = cloudUrls[cloudIndex] || ''
+              cloudIndex += 1
+            }
+            if (url) {
+              entries.push({ record: item.record, url })
+            }
+          })
+          if (!entries.length) {
+            previewRecord(currentRecord)
+            return
+          }
+
+          const currentId = currentRecord && (currentRecord.id || currentRecord.clientId)
+          const currentEntry = entries.find((entry) => (
+            entry.record
+            && (entry.record.id === currentId || entry.record.clientId === currentId)
+          ))
+          const urls = entries.map((entry) => entry.url)
+          wx.previewImage({
+            urls,
+            current: currentEntry ? currentEntry.url : urls[0],
+            fail: () => {
+              previewRecord(currentRecord)
+            },
+          })
+        })
+    })
+    .catch(() => {
+      previewRecord(currentRecord)
+    })
+}
+
+function isLocalPhotoAvailable(path) {
+  if (!path) {
+    return Promise.resolve(false)
+  }
+  if (/^https?:\/\//.test(path) || path.indexOf('cloud://') === 0) {
+    return Promise.resolve(true)
+  }
+  let fileSystem
+  try {
+    fileSystem = wx.getFileSystemManager && wx.getFileSystemManager()
+  } catch (error) {
+    fileSystem = null
+  }
+  if (!fileSystem || typeof fileSystem.access !== 'function') {
+    return Promise.resolve(true)
+  }
+  return new Promise((resolve) => {
+    fileSystem.access({
+      path,
+      success: () => resolve(true),
+      fail: () => resolve(false),
+    })
+  })
 }
 
 function makeCloudPath(record) {
@@ -177,4 +290,6 @@ module.exports = {
   backupPendingPhotos,
   deleteCloudPhoto,
   previewRecord,
+  previewRecordList,
+  previewCloudPhoto,
 }

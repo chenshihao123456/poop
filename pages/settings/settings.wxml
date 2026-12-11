@@ -4,17 +4,49 @@
   color="#2C2923"
   background="#F8F4EC"
 />
-<scroll-view class="page-scroll" scroll-y type="list" show-scrollbar="{{false}}">
-  <view class="page">
-    <view class="section-title">备份与同步</view>
-    <sync-card />
-
-    <view class="tip-card">
-      <text class="tip-title">备份范围</text>
-      <text class="tip-line">开启后会把打卡记录、自定义类型和照片备份到微信云开发。</text>
-      <text class="tip-line">未开启时，所有数据只保存在本机。</text>
-      <text class="tip-line">照片会上传到云存储，建议保持“仅创建者可读写”权限。</text>
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
+    <view class="section-title">个人</view>
+    <view class="info-card">
+      <view
+        class="info-row"
+        hover-class="info-row-hover"
+        bindtap="onGoPersonalInfo"
+        aria-role="button"
+      >
+        <text class="info-label">个人资料</text>
+        <text class="info-value">头像、昵称、性别等 ›</text>
+      </view>
     </view>
+
+    <view class="section-title">外观</view>
+    <view class="info-card">
+      <view class="info-row theme-row">
+        <view class="setting-copy">
+          <text class="info-label">风格</text>
+          <text class="setting-hint">切换浅色系或深色系</text>
+        </view>
+        <view class="theme-switch">
+          <view
+            class="theme-option {{theme == 'light' ? 'is-active' : ''}}"
+            data-theme="light"
+            bindtap="onThemeChange"
+            aria-role="button"
+            aria-label="切换浅色系"
+          >浅色系</view>
+          <view
+            class="theme-option {{theme == 'dark' ? 'is-active' : ''}}"
+            data-theme="dark"
+            bindtap="onThemeChange"
+            aria-role="button"
+            aria-label="切换深色系"
+          >深色系</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-title">备份与同步</view>
+    <sync-card theme="{{theme}}" />
 
     <view class="section-title">日历</view>
     <view class="info-card">

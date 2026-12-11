@@ -382,3 +382,86 @@ page {
   font-size: 20rpx;
   color: #B8AD9C;
 }
+
+/* 深色主题 */
+.page-scroll.theme-dark,
+.page.theme-dark {
+  background: #171614;
+}
+
+.theme-dark .intro-badge,
+.theme-dark .form-card,
+.theme-dark .field-card,
+.theme-dark .tip-card {
+  background: #23211C;
+  border-color: #3A342B;
+}
+
+.theme-dark .intro-title,
+.theme-dark .section-title,
+.theme-dark .form-label,
+.theme-dark .field-label-input,
+.theme-dark .field-input,
+.theme-dark .name-input,
+.theme-dark .icon-input,
+.theme-dark .status-input,
+.theme-dark .extra-input,
+.theme-dark .options-input,
+.theme-dark .type-picker {
+  color: #F2EBDD;
+}
+
+.theme-dark .intro-sub,
+.theme-dark .section-sub,
+.theme-dark .section-hint,
+.theme-dark .form-hint,
+.theme-dark .field-extra,
+.theme-dark .extra-label,
+.theme-dark .field-placeholder,
+.theme-dark .field-lock-tip,
+.theme-dark .status-note,
+.theme-dark .page-foot {
+  color: #A99C88;
+}
+
+.theme-dark .name-input,
+.theme-dark .icon-input,
+.theme-dark .status-input,
+.theme-dark .field-label-input,
+.theme-dark .extra-input,
+.theme-dark .options-input,
+.theme-dark .add-field {
+  background: #2C2822;
+  border-color: #3A342B;
+}
+
+.theme-dark .type-picker {
+  background: #2C2822;
+  border-color: #3A342B;
+}
+
+.theme-dark .type-picker.is-locked {
+  background: #23211C;
+}
+
+.theme-dark .form-divider {
+  background: #352F26;
+}
+
+.theme-dark .field-remove,
+.theme-dark .delete-btn {
+  color: #E09A82;
+}
+
+.theme-dark .save-btn {
+  background: #F0B45E;
+  color: #171614;
+}
+
+.theme-dark .color-dot {
+  border-color: #3A342B;
+}
+
+.theme-dark .color-dot.is-active {
+  border-color: #F0B45E;
+}

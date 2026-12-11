@@ -1,30 +1,44 @@
-<view
-  class="record-item"
-  hover-class="record-item-hover"
-  bindtap="onEdit"
-  aria-role="button"
-  aria-label="编辑 {{record.time}} 的打卡记录"
->
-  <view class="record-emoji">{{record.typeIcon || '📌'}}</view>
-  <view class="record-main">
-    <view class="record-top">
-      <text wx:if="{{record.dateLabel}}" class="record-date">{{record.dateLabel}}</text>
-      <text class="record-time">{{record.time}}</text>
-      <text class="record-type" style="color: {{record.typeColor || '#8C6A37'}}">{{record.typeName || '记录'}}</text>
-    </view>
-    <text wx:if="{{record.summary}}" class="record-summary">{{record.summary}}</text>
-    <text wx:if="{{record.note}}" class="record-note">{{record.note}}</text>
-    <text wx:if="{{!record.summary && !record.note}}" class="record-note is-placeholder">未填写详情</text>
-  </view>
-  <image
-    wx:if="{{record.photo || record.photoFileId}}"
-    class="record-photo"
-    src="{{forceCloudPhoto ? record.photoFileId : (record.photo || record.photoFileId)}}"
-    mode="aspectFill"
-    catchtap="onPreview"
-    binderror="onPhotoError"
+<view class="record-swipe {{swipeOffset < 0 ? 'is-open' : ''}}">
+  <view
+    class="record-delete"
+    data-id="{{record.id}}"
+    catchtap="onDelete"
     aria-role="button"
-    aria-label="查看照片"
-  />
-  <text class="record-chevron">›</text>
+    aria-label="删除这条记录"
+  >删除</view>
+  <view
+    class="record-item theme-{{theme}} {{swiping ? 'is-swiping' : ''}}"
+    style="transform: translateX({{swipeOffset}}px)"
+    hover-class="record-item-hover"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchEnd"
+    bindtap="onEdit"
+    aria-role="button"
+    aria-label="编辑 {{record.time}} 的打卡记录"
+  >
+    <view class="record-emoji">{{record.typeIcon || '📌'}}</view>
+    <view class="record-main">
+      <view class="record-top">
+        <text wx:if="{{record.dateLabel}}" class="record-date">{{record.dateLabel}}</text>
+        <text class="record-time">{{record.time}}</text>
+        <text class="record-type" style="color: {{record.typeColor || '#8C6A37'}}">{{record.typeName || '记录'}}</text>
+      </view>
+      <text wx:if="{{record.summary}}" class="record-summary">{{record.summary}}</text>
+      <text wx:if="{{record.note}}" class="record-note">{{record.note}}</text>
+      <text wx:if="{{!record.summary && !record.note}}" class="record-note is-placeholder">未填写详情</text>
+    </view>
+    <image
+      wx:if="{{record.photo || record.photoFileId}}"
+      class="record-photo"
+      src="{{forceCloudPhoto ? record.photoFileId : (record.photo || record.photoFileId)}}"
+      mode="aspectFill"
+      catchtap="onPreview"
+      binderror="onPhotoError"
+      aria-role="button"
+      aria-label="查看照片"
+    />
+    <text class="record-chevron">›</text>
+  </view>
 </view>

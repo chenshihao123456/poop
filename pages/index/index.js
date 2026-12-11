@@ -4,6 +4,7 @@ const {
   getTypeById,
   getRecordSummary,
   addRecord,
+  removeRecord,
 } = require('../../utils/records')
 const {
   formatDate,
@@ -12,19 +13,18 @@ const {
   formatTodayPill,
   formatShortDateLabel,
 } = require('../../utils/date')
-const {
-  getMonthSummary,
-} = require('../../utils/calendar')
-const { choosePhoto } = require('../../utils/photo')
-const cloudTypes = require('../../utils/cloud-types')
-const { getHomeTypes } = require('../../utils/home-types')
+const { getMonthSummary } = require('../../utils/calendar')
+const cloudRecords = require('../../utils/cloud-records')
+const { getOrderedTypes } = require('../../utils/home-types')
 const {
   loadSelectedTypeId,
   saveSelectedTypeId,
 } = require('../../utils/preferences')
+const theme = require('../../utils/theme')
 
 Page({
   data: {
+    theme: theme.getTheme(),
     today: '',
     todayPill: '',
     stats: {
@@ -41,11 +41,10 @@ Page({
       name: '运动',
       icon: '🏃',
       color: '#D08B43',
+      metric: null,
     },
     selectedTodayCount: 0,
     heroTitle: '',
-    heroSub: '',
-    quickTip: '快速记录按当前类型保存 · 拍照记录可补充照片',
     recentRecords: [],
     recentEmpty: true,
     recentCount: 0,
@@ -59,14 +58,19 @@ Page({
   },
 
   onShow() {
+    const currentTheme = theme.getTheme()
+    theme.applyChrome(currentTheme)
+    if (currentTheme !== this.data.theme) {
+      this.setData({ theme: currentTheme })
+    }
     const app = getApp()
     if (app && app.globalData) {
       app.globalData.pendingDate = ''
     }
     this.refresh()
-    cloudTypes.syncTypes()
+    cloudRecords.syncAll()
       .then((result) => {
-        if (result && result.pulled > 0) {
+        if (result && result.enabled) {
           this.refresh()
         }
       })
@@ -78,7 +82,7 @@ Page({
     const todayDate = parseDate(today)
     const records = loadRecords()
     const types = loadTypes()
-    const homeTypes = getHomeTypes(types)
+    const homeTypes = getOrderedTypes(types)
     const selectedType = homeTypes.find((type) => type.id === this.data.selectedTypeId)
       || homeTypes[0]
       || null
@@ -110,10 +114,7 @@ Page({
     }
     const heroTitle = selectedTodayCount > 0
       ? `今天已记录 ${selectedTodayCount} 次${typeName}`
-      : `今天，${typeName}了吗？`
-    const heroSub = selectedTodayCount > 0
-      ? '每一次记录，都是在照顾自己'
-      : `记下${typeName}的状态，也记下今天`
+      : `今天，打卡${typeName}了吗？`
 
     this.setData({
       today,
@@ -124,8 +125,6 @@ Page({
       selectedType,
       selectedTodayCount,
       heroTitle,
-      heroSub,
-      quickTip: '快速记录按当前类型保存 · 拍照记录可补充照片',
       recentRecords,
       recentEmpty: recentRecords.length === 0,
       recentCount: records.length,
@@ -148,6 +147,10 @@ Page({
     }
     const type = getTypeById(this.data.selectedTypeId)
     if (!type) {
+      return
+    }
+    if (type.metric) {
+      this.openDetailRecord()
       return
     }
     this.quickSaving = true
@@ -176,39 +179,14 @@ Page({
     }, 600)
   },
 
-  addTodayPhoto() {
-    if (this.photoPicking) {
-      return
+  openDetailRecord() {
+    const app = getApp()
+    if (app && app.globalData) {
+      app.globalData.pendingPhoto = ''
     }
-    this.photoPicking = true
-
-    choosePhoto()
-      .then((tempFilePath) => {
-        this.photoPicking = false
-        const app = getApp()
-        if (app && app.globalData) {
-          app.globalData.pendingPhoto = tempFilePath
-        }
-        wx.navigateTo({
-          url: `/pages/record/record?date=${formatDate(new Date())}&typeId=${encodeURIComponent(this.data.selectedTypeId)}`,
-          fail: () => {
-            if (app && app.globalData) {
-              app.globalData.pendingPhoto = ''
-            }
-          },
-        })
-      })
-      .catch((error) => {
-        this.photoPicking = false
-        const message = error && error.errMsg ? error.errMsg : ''
-        if (message.indexOf('cancel') > -1) {
-          return
-        }
-        wx.showToast({
-          title: '未能获取照片',
-          icon: 'none',
-        })
-      })
+    wx.navigateTo({
+      url: `/pages/record/record?date=${formatDate(new Date())}&typeId=${encodeURIComponent(this.data.selectedTypeId)}`,
+    })
   },
 
   onGoCalendar() {
@@ -224,6 +202,36 @@ Page({
     }
     wx.navigateTo({
       url: `/pages/record/record?id=${id}`,
+    })
+  },
+
+  onDeleteRecord(event) {
+    const id = event.detail && event.detail.id
+    if (!id) {
+      return
+    }
+    wx.showModal({
+      title: '删除记录',
+      content: '删除后该记录和照片会一并删除，且不可恢复。确定删除吗？',
+      confirmText: '删除',
+      confirmColor: '#B05C45',
+      success: (res) => {
+        if (!res.confirm) {
+          return
+        }
+        if (!removeRecord(id)) {
+          wx.showToast({
+            title: '删除失败，请重试',
+            icon: 'none',
+          })
+          return
+        }
+        this.refresh()
+        wx.showToast({
+          title: '已删除',
+          icon: 'success',
+        })
+      },
     })
   },
 })

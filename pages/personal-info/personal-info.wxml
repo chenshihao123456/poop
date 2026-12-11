@@ -1,0 +1,108 @@
+<navigation-bar
+  title="个人资料"
+  back="{{true}}"
+  color="#2C2923"
+  background="#F8F4EC"
+/>
+<scroll-view class="page-scroll theme-{{theme}}" scroll-y type="list" show-scrollbar="{{false}}">
+  <view class="page theme-{{theme}}">
+    <view class="avatar-card" bindtap="onChooseAvatar" aria-role="button" aria-label="更换头像">
+      <view class="avatar">
+        <image
+          wx:if="{{displayAvatar}}"
+          class="avatar-img"
+          src="{{displayAvatar}}"
+          mode="aspectFill"
+          binderror="onAvatarError"
+        />
+        <text wx:else class="avatar-text">{{avatarText}}</text>
+      </view>
+      <view class="avatar-copy">
+        <text class="avatar-title">头像</text>
+        <text class="avatar-sub">{{avatarLoading ? '处理中…' : '点击更换头像'}}</text>
+      </view>
+      <text class="avatar-more">›</text>
+    </view>
+
+    <view class="form-card">
+      <view class="form-row">
+        <text class="form-label">昵称</text>
+        <input
+          class="form-input"
+          value="{{nickname}}"
+          maxlength="{{nicknameLimit}}"
+          placeholder="输入昵称"
+          placeholder-class="form-placeholder"
+          bindinput="onNicknameInput"
+        />
+      </view>
+      <view class="form-sep"></view>
+
+      <view class="form-row">
+        <text class="form-label">性别</text>
+        <picker
+          mode="selector"
+          range="{{genderOptions}}"
+          value="{{genderIndex}}"
+          bindchange="onGenderChange"
+        >
+          <view class="form-picker">{{genderLabel}} ›</view>
+        </picker>
+      </view>
+      <view class="form-sep"></view>
+
+      <view class="form-row">
+        <text class="form-label">出生年月</text>
+        <picker
+          mode="date"
+          fields="month"
+          value="{{birthMonthValue}}"
+          start="1900-01-01"
+          end="{{birthMonthEndDate}}"
+          bindchange="onBirthMonthChange"
+        >
+          <view class="form-picker">{{birthMonthLabel}} ›</view>
+        </picker>
+      </view>
+      <view class="form-sep"></view>
+
+      <view class="form-row">
+        <text class="form-label">邮箱</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="{{emailLimit}}"
+          value="{{email}}"
+          placeholder="选填"
+          placeholder-class="form-placeholder"
+          bindinput="onEmailInput"
+        />
+      </view>
+      <view class="form-sep"></view>
+
+      <view class="form-block">
+        <text class="form-label">签名</text>
+        <textarea
+          class="signature-input"
+          value="{{signature}}"
+          maxlength="{{signatureLimit}}"
+          placeholder="写一句介绍自己"
+          placeholder-class="form-placeholder"
+          auto-height
+          bindinput="onSignatureInput"
+        />
+        <text class="signature-count">{{signature.length}} / {{signatureLimit}}</text>
+      </view>
+    </view>
+
+    <button
+      class="save-btn {{saving ? 'is-busy' : ''}}"
+      hover-class="save-btn-hover"
+      loading="{{saving}}"
+      disabled="{{saving}}"
+      bindtap="onSave"
+    >{{saving ? '保存中…' : '保存'}}</button>
+
+    <view class="privacy-tip">这些资料只保存在本机</view>
+  </view>
+</scroll-view>

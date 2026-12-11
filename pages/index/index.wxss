@@ -36,13 +36,6 @@ page {
   color: #2C2923;
 }
 
-.type-head-sub {
-  display: block;
-  margin-top: 5rpx;
-  font-size: 21rpx;
-  color: #8C8172;
-}
-
 .type-manage {
   flex: none;
   padding: 8rpx 4rpx 8rpx 20rpx;
@@ -54,15 +47,26 @@ page {
   opacity: 0.7;
 }
 
-.quick-type-grid {
-  display: flex;
-  align-items: stretch;
+.quick-type-scroll {
+  width: 100%;
+  height: 176rpx;
   margin-bottom: 10rpx;
+}
+
+.quick-type-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  height: 100%;
+  padding: 2rpx 2rpx 4rpx;
+  box-sizing: border-box;
 }
 
 .quick-type {
   position: relative;
-  flex: 1;
+  width: 204rpx;
+  height: 170rpx;
+  flex: none;
   margin-right: 12rpx;
   padding: 22rpx 8rpx 20rpx;
   border-radius: 26rpx;
@@ -322,14 +326,6 @@ page {
   line-height: 1.38;
 }
 
-.hero-sub {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 23rpx;
-  color: #AFA391;
-  line-height: 1.55;
-}
-
 .hero-mascot {
   width: 118rpx;
   height: 118rpx;
@@ -418,17 +414,6 @@ page {
   font-size: 27rpx;
   font-weight: 600;
   color: #FFF9EF;
-}
-
-.primary-tip {
-  position: relative;
-  z-index: 2;
-  display: block;
-  margin-top: 14rpx;
-  text-align: center;
-  font-size: 19rpx;
-  color: #9D907D;
-  letter-spacing: 1rpx;
 }
 
 /* Recent records */
@@ -530,4 +515,118 @@ page {
   font-size: 21rpx;
   color: #B3A694;
   letter-spacing: 1rpx;
+}
+
+/* 深色主题 */
+.page-scroll.theme-dark,
+.page.theme-dark {
+  background: #171614;
+}
+
+.theme-dark .section-title,
+.theme-dark .home-empty-title,
+.theme-dark .type-head-title {
+  color: #EDE4D6;
+}
+
+.theme-dark .section-sub,
+.theme-dark .home-empty-desc,
+.theme-dark .page-foot {
+  color: #A99C88;
+}
+
+.theme-dark .section-link {
+  background: #2C2822;
+  color: #E0A75E;
+}
+
+.theme-dark .home-empty-btn {
+  color: #171614;
+}
+
+.theme-dark .quick-type {
+  background: #23211C;
+  border-color: #3A342B;
+}
+
+.theme-dark .quick-type-name {
+  color: #EDE4D6;
+}
+
+.theme-dark .quick-type-icon {
+  background: #2C2822;
+}
+
+.theme-dark .quick-type.is-active {
+  background: #F0B45E;
+  border-color: #F0B45E;
+}
+
+.theme-dark .quick-type.is-active .quick-type-name {
+  color: #171614;
+}
+
+/* 浅色主题：首页主卡片也保持浅色 */
+.theme-light .hero-card {
+  background: #FFFCF6;
+  border: 2rpx solid #EFE5D5;
+}
+
+.theme-light .hero-glow-one {
+  background: rgba(240, 180, 94, 0.18);
+}
+
+.theme-light .hero-glow-two {
+  background: rgba(208, 139, 67, 0.08);
+}
+
+.theme-light .today-pill {
+  background: #F5EDE0;
+}
+
+.theme-light .today-pill-text {
+  color: #6F6354;
+}
+
+.theme-light .streak-value {
+  color: #B4742F;
+}
+
+.theme-light .streak-unit {
+  color: #8C8172;
+}
+
+.theme-light .hero-title {
+  color: #2C2923;
+}
+
+.theme-light .hero-mascot {
+  background: #F5EDE0;
+}
+
+.theme-light .photo-btn {
+  border-color: #EADCC8;
+  background: #F8F2E7;
+}
+
+.theme-light .photo-btn-hover {
+  background: #F2E8D8;
+}
+
+.theme-light .photo-btn-label {
+  color: #3A342C;
+}
+
+/* 浅色主题：选中类型保持浅色 */
+.theme-light .quick-type.is-active {
+  background: #F7EFE2;
+  border-color: #D08B43;
+}
+
+.theme-light .quick-type.is-active .quick-type-icon {
+  background: #F0E2CC;
+}
+
+.theme-light .quick-type.is-active .quick-type-name {
+  color: #8C6A37;
 }

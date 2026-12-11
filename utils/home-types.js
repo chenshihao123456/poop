@@ -1,7 +1,18 @@
 const STORAGE_KEY = 'checkin.typeOrder.v1'
 const LEGACY_HOME_KEY = 'checkin.homeTypes.v1'
 const DEFAULT_HOME_TYPE_IDS = ['sys_exercise', 'sys_mood', 'sys_diet']
-const DEFAULT_TYPE_ORDER = ['sys_exercise', 'sys_mood', 'sys_diet', 'sys_fitness', 'sys_bowel']
+const DEFAULT_TYPE_ORDER = [
+  'sys_exercise',
+  'sys_mood',
+  'sys_diet',
+  'sys_height',
+  'sys_weight',
+  'sys_period',
+  'sys_allergy',
+  'sys_sleep',
+  'sys_haircut',
+  'sys_bowel',
+]
 const HOME_TYPE_LIMIT = 3
 
 function readStorage(key) {
